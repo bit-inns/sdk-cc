@@ -30,6 +30,12 @@ target_include_directories(crypto PUBLIC "${INCLUDE}")
 target_compile_features(crypto PUBLIC cxx_std_23)
 
 
+add_library(execution INTERFACE)
+add_library(sdk::execution ALIAS execution)
+target_include_directories(execution INTERFACE "${INCLUDE}")
+target_compile_features(execution INTERFACE cxx_std_17)
+
+
 add_library(serialization INTERFACE)
 add_library(sdk::serialization ALIAS serialization)
 target_include_directories(serialization INTERFACE "${INCLUDE}")
