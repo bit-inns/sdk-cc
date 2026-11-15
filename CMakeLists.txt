@@ -3,12 +3,15 @@ cmake_minimum_required(VERSION 3.20)
 project(sdk LANGUAGES CXX)
 
 
+set(INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+
+
 add_library(compat
   src/compat/byte_swap.cc
   src/compat/endian.cc
 )
 add_library(sdk::compat ALIAS compat)
-target_include_directories(compat PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_include_directories(compat PUBLIC "${INCLUDE}")
 target_compile_features(compat PUBLIC cxx_std_23)
 
 
@@ -23,13 +26,19 @@ add_library(crypto
   src/crypto/sha/sha3.cc
 )
 add_library(sdk::crypto ALIAS crypto)
-target_include_directories(crypto PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_include_directories(crypto PUBLIC "${INCLUDE}")
 target_compile_features(crypto PUBLIC cxx_std_23)
+
+
+add_library(serialization INTERFACE)
+add_library(sdk::serialization ALIAS serialization)
+target_include_directories(serialization INTERFACE "${INCLUDE}")
+target_compile_features(serialization INTERFACE cxx_std_23)
 
 
 add_library(sdk INTERFACE)
 add_library(sdk::sdk ALIAS sdk)
-target_link_libraries(sdk INTERFACE sdk::compat sdk::crypto)
+target_link_libraries(sdk INTERFACE sdk::compat sdk::crypto sdk::serialization)
 
 
 option(SDK_BUILD_TESTS "Build SDK tests" OFF)
