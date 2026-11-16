@@ -13,11 +13,11 @@ namespace sdk::crypto::mlkem
   {
 
 
-  inline uint32_t load32_le(const uint8_t bytes[4]) {
+  uint32_t load32_le(const uint8_t bytes[4]) {
     return (uint32_t)bytes[0] | (uint32_t)bytes[1] << 8 | (uint32_t)bytes[2] << 16 | (uint32_t)bytes[3] << 24;
   }
 
-  inline uint32_t load24_le(const uint8_t bytes[3]) {
+  uint32_t load24_le(const uint8_t bytes[3]) {
     return (uint32_t)bytes[0] | (uint32_t)bytes[1] << 8 | (uint32_t)bytes[2] << 16;
   }
 
@@ -29,7 +29,7 @@ namespace sdk::crypto::mlkem
    * coeff = sum_{i=1}^eta(a_i) - sum_{i=(eta+1)}^{2*eta}(a_i)
    * @param rand_bytes len: 4*mlkem_n/8
    */
-  inline void cbd2(poly *p, const uint8_t rand_bytes[4*mlkem_n/8]) {
+  void cbd2(poly *p, const uint8_t rand_bytes[4*mlkem_n/8]) {
     uint32_t t, d;
     int16_t a, b;
     for (int i = 0; i < mlkem_n / 8; ++i) {
@@ -44,7 +44,7 @@ namespace sdk::crypto::mlkem
     }
   }
 
-  inline void cbd3(poly *p, const uint8_t rand_bytes[6*mlkem_n/8]) {
+  void cbd3(poly *p, const uint8_t rand_bytes[6*mlkem_n/8]) {
     uint32_t t, d;
     int16_t a, b;
     for (int i = 0; i < mlkem_n / 4; ++i) {
@@ -64,7 +64,7 @@ namespace sdk::crypto::mlkem
    * Central binomial distribution to generate small noise polynomial e
    * @param rand_bytes len: mlkem_eta1*mlkem_n/4
    */
-  inline void cbd_eta1(const mlkem_ctx *ctx, poly *p, const uint8_t *rand_bytes) {
+  void cbd_eta1(const mlkem_ctx *ctx, poly *p, const uint8_t *rand_bytes) {
     switch (ctx->eta1_) {
       case 2:
         cbd2(p, rand_bytes);
@@ -80,15 +80,15 @@ namespace sdk::crypto::mlkem
   /**
    * Central binomial distribution to generate small ephemeral noise polynomial
    */
-  inline void cbd_eta2(poly *p, const uint8_t rand_bytes[mlkem_eta2*mlkem_n/4]) {
+  void cbd_eta2(poly *p, const uint8_t rand_bytes[mlkem_eta2*mlkem_n/4]) {
     cbd2(p, rand_bytes);
   }
 
-  inline constexpr size_t mat_nblocks =
+  constexpr size_t mat_nblocks =
     (12 * mlkem_n / 8 * (1 << 12) / mlkem_q + sha::shake128_rate) / sha::shake128_rate;
 
 
-  static inline unsigned int rej_sample_uniform(
+  static unsigned int rej_sample_uniform(
     int16_t *ptr, unsigned int len, const uint8_t *buf, unsigned int buflen
   ) {
     unsigned int cnt = 0, pos = 0;
@@ -107,10 +107,13 @@ namespace sdk::crypto::mlkem
     return cnt;
   }
 
-  static inline void gen_matrix(const mlkem_ctx *ctx, poly_vec *a, const uint8_t seed[seed_len], int transposed) {
+  static void gen_matrix(const mlkem_ctx *ctx, poly_vec *a, const uint8_t seed[seed_len], int transposed) {
     unsigned int cnt, buflen;
     uint8_t buf[mat_nblocks*sha::shake128_rate];
+
     sha::keccak_ctx keccak_ctx;
+    sha::keccak_ctx_init(sha::shake_set::shake128, &keccak_ctx);
+
     for (int i = 0; i < ctx->k_; ++i) {
       for (int j = 0; j < ctx->k_; ++j) {
         if (transposed) {
@@ -118,13 +121,11 @@ namespace sdk::crypto::mlkem
         } else {
           shake128_absorb(&keccak_ctx, seed, j, i);
         }
-
-        sha::shake_squeeze_blocks(&keccak_ctx, buf, mat_nblocks);
+        sha::keccak_squeeze_blocks(&keccak_ctx, buf, mat_nblocks);
         buflen = mat_nblocks * sha::shake128_rate;
         cnt = rej_sample_uniform(a[i].vec[j].coeffs, mlkem_n, buf, buflen);
-
         while (cnt < mlkem_n) {
-          sha::shake_squeeze_blocks(&keccak_ctx, buf, 1);
+          sha::keccak_squeeze_blocks(&keccak_ctx, buf, 1);
           buflen = sha::shake128_rate;
           cnt += rej_sample_uniform(a[i].vec[j].coeffs+cnt, mlkem_n-cnt, buf, buflen);
         }
@@ -133,13 +134,13 @@ namespace sdk::crypto::mlkem
   }
 
 
-  inline void gen_noise_poly_eta1(const mlkem_ctx *ctx, poly *p, const uint8_t seed[seed_len], uint8_t nonce) {
+  void gen_noise_poly_eta1(const mlkem_ctx *ctx, poly *p, const uint8_t seed[seed_len], uint8_t nonce) {
     uint8_t buf[mlkem_max_eta1*mlkem_n/4];
     shake256_prf(buf, ctx->eta1_*mlkem_n/4, seed, nonce);
     cbd_eta1(ctx, p, buf);
   }
 
-  inline void gen_noise_poly_eta2(poly *p, const uint8_t seed[seed_len], uint8_t nonce) {
+  void gen_noise_poly_eta2(poly *p, const uint8_t seed[seed_len], uint8_t nonce) {
     uint8_t buf[mlkem_eta2*mlkem_n/4];
     shake256_prf(buf, sizeof(buf), seed, nonce);
     cbd_eta2(p, buf);
@@ -149,7 +150,7 @@ namespace sdk::crypto::mlkem
   /**
    * @param ek len: poly_vec_len + seed_len
    */
-  inline void pack_ek(const mlkem_ctx *ctx, uint8_t *ek, poly_vec *ekpv, const uint8_t seed[seed_len]) {
+  void pack_ek(const mlkem_ctx *ctx, uint8_t *ek, poly_vec *ekpv, const uint8_t seed[seed_len]) {
     poly_vec_to_bytes(ctx, ekpv, ek);
     memcpy(ek+ctx->poly_vec_len_, seed, seed_len);
   }
@@ -157,7 +158,7 @@ namespace sdk::crypto::mlkem
   /**
    * @param ek len: poly_vec_len + seed_len
    */
-  inline void unpack_ek(const mlkem_ctx *ctx, poly_vec *ekpv, uint8_t seed[seed_len], const uint8_t *ek) {
+  void unpack_ek(const mlkem_ctx *ctx, poly_vec *ekpv, uint8_t seed[seed_len], const uint8_t *ek) {
     bytes_to_poly_vec(ctx, ek, ekpv);
     memcpy(seed, ek+ctx->poly_vec_len_, seed_len);
   }
@@ -165,11 +166,11 @@ namespace sdk::crypto::mlkem
   /**
    * @param dk len: poly_vec_len
    */
-  inline void pack_dk(const mlkem_ctx *ctx, uint8_t *dk, const poly_vec *dkpv) {
+  void pack_dk(const mlkem_ctx *ctx, uint8_t *dk, const poly_vec *dkpv) {
     poly_vec_to_bytes(ctx, dkpv, dk);
   }
 
-  static inline void unpack_dk(const mlkem_ctx *ctx, poly_vec *dkpv, const uint8_t *dk) {
+  static void unpack_dk(const mlkem_ctx *ctx, poly_vec *dkpv, const uint8_t *dk) {
     bytes_to_poly_vec(ctx, dk, dkpv);
   }
 
@@ -180,12 +181,12 @@ namespace sdk::crypto::mlkem
    *   v = t^Ty + e_2 + mu
    * @param c len : compressed_poly_vec_len + compressed_poly_len
    */
-  inline void pack_cipher(const mlkem_ctx *ctx, uint8_t *c, const poly_vec *u, const poly *v) {
+  void pack_cipher(const mlkem_ctx *ctx, uint8_t *c, const poly_vec *u, const poly *v) {
     poly_vec_compress(ctx, u, c);
     poly_compress(ctx, v, c+ctx->compressed_poly_vec_len_);
   }
 
-  inline void unpack_cipher(const mlkem_ctx *ctx, poly_vec *u, poly *v, const uint8_t *c) {
+  void unpack_cipher(const mlkem_ctx *ctx, poly_vec *u, poly *v, const uint8_t *c) {
     poly_vec_decompress(ctx, c, u);
     poly_decompress(ctx, c+ctx->compressed_poly_vec_len_, v);
   }
@@ -195,7 +196,7 @@ namespace sdk::crypto::mlkem
    * @param ek len: poly_vec_len + seed_len
    * @param dk len: poly_vec_len
    */
-  inline void indcpa_key_gen(const mlkem_ctx *ctx, uint8_t *ek, uint8_t *dk, const uint8_t seeds[seed_len]) {
+  void indcpa_key_gen(const mlkem_ctx *ctx, uint8_t *ek, uint8_t *dk, const uint8_t seeds[seed_len]) {
     uint8_t buf[2*seed_len]; /// used to store seeds
     const uint8_t *pub_seed = buf;
     const uint8_t *noise_seed = buf + seed_len;
@@ -234,7 +235,7 @@ namespace sdk::crypto::mlkem
    * @param m len: mlkem_msg_len
    * @param ek len: mlkem_poly_vec_len + seed_len
    */
-  inline void indcpa_enc(const mlkem_ctx *ctx, uint8_t *c, const uint8_t m[mlkem_msg_len], const uint8_t *ek,
+  void indcpa_enc(const mlkem_ctx *ctx, uint8_t *c, const uint8_t m[mlkem_msg_len], const uint8_t *ek,
                         const uint8_t seed[seed_len]) {
     uint8_t seed_received[seed_len];
     uint8_t nonce = 0;
@@ -279,7 +280,7 @@ namespace sdk::crypto::mlkem
    * @param cipher len: compressed_poly_vec_len+compressed_poly_len
    * @param dk len: mlkem_poly_vec_len
    */
-  inline void indcpa_dec(const mlkem_ctx *ctx, uint8_t m[mlkem_msg_len], const uint8_t *cipher, uint8_t *dk) {
+  void indcpa_dec(const mlkem_ctx *ctx, uint8_t m[mlkem_msg_len], const uint8_t *cipher, uint8_t *dk) {
     poly_vec u, dkpv;
     poly v, w;
 
@@ -303,10 +304,45 @@ namespace sdk::crypto::mlkem
 
   } // namespace impl
 
+
+void mlkem_ctx_init(mlkem_set set, mlkem_ctx *ctx) noexcept {
+  switch (set) {
+    case mlkem_set::mlkem_512:
+      ctx->k_ = mlkem512_k;
+      ctx->eta1_ = mlkem512_eta1;
+      ctx->compressed_poly_len_ = mlkem512_compressed_poly_len;
+      ctx->poly_vec_len_ = mlkem512_poly_vec_len;
+      ctx->compressed_poly_vec_len_ = mlkem512_compressed_poly_vec_len;
+      ctx->ek_len_ = mlkem512_ek_len;
+      ctx->dk_len_ = mlkem512_dk_len;
+      break;
+    case mlkem_set::mlkem_768:
+      ctx->k_ = mlkem768_k;
+      ctx->eta1_ = mlkem768_eta1;
+      ctx->compressed_poly_len_ = mlkem768_compressed_poly_len;
+      ctx->poly_vec_len_ = mlkem768_poly_vec_len;
+      ctx->compressed_poly_vec_len_ = mlkem768_compressed_poly_vec_len;
+      ctx->ek_len_ = mlkem768_ek_len;
+      ctx->dk_len_ = mlkem768_dk_len;
+      break;
+    case mlkem_set::mlkem_1024:
+      ctx->k_ = mlkem1024_k;
+      ctx->eta1_ = mlkem1024_eta1;
+      ctx->compressed_poly_len_ = mlkem1024_compressed_poly_len;
+      ctx->poly_vec_len_ = mlkem1024_poly_vec_len;
+      ctx->compressed_poly_vec_len_ = mlkem1024_compressed_poly_vec_len;
+      ctx->ek_len_ = mlkem1024_ek_len;
+      ctx->dk_len_ = mlkem1024_dk_len;
+      break;
+    default:
+      return;
+  }
+}
+
   
 void mlkem_key_gen(mlkem_set set, uint8_t *ek, uint8_t *dk) noexcept {
   mlkem_ctx ctx;
-  make_mlkem_ctx(set, &ctx);
+  mlkem_ctx_init(set, &ctx);
 
   uint8_t seeds[2*seed_len];
   gen_rand_bytes(seeds, 2*seed_len);
@@ -323,7 +359,7 @@ void mlkem_key_gen(mlkem_set set, uint8_t *ek, uint8_t *dk) noexcept {
 
 void mlkem_encap(mlkem_set set, uint8_t *msg, uint8_t *sk, const uint8_t *ek) noexcept {
   mlkem_ctx ctx;
-  make_mlkem_ctx(set, &ctx);
+  mlkem_ctx_init(set, &ctx);
 
   uint8_t seed[seed_len];
   gen_rand_bytes(seed, seed_len);
@@ -343,7 +379,7 @@ void mlkem_encap(mlkem_set set, uint8_t *msg, uint8_t *sk, const uint8_t *ek) no
 
 void mlkem_decap(mlkem_set set, uint8_t *ss, uint8_t *cipher, uint8_t *dk) noexcept {
   mlkem_ctx ctx;
-  make_mlkem_ctx(set, &ctx);
+  mlkem_ctx_init(set, &ctx);
 
   int fail;
   /// cipher text decrypted, contains shared key and random seed for fo transform

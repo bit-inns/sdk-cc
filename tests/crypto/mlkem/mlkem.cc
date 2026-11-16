@@ -36,7 +36,7 @@ int main(int argc, char* argv[]) {
 
   const auto set = mlkem_set::mlkem_1024;
   mlkem_ctx ctx;
-  make_mlkem_ctx(set, &ctx);
+  mlkem_ctx_init(set, &ctx);
 
   std::vector<uint8_t> public_key(ctx.ek_len_);
   std::vector<uint8_t> private_key(ctx.dk_len_);

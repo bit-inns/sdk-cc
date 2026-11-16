@@ -31,39 +31,8 @@ struct mlkem_ctx
 };
 
 
-inline void make_mlkem_ctx(mlkem_set set, mlkem_ctx *ctx) noexcept {
-  switch (set) {
-    case mlkem_set::mlkem_512:
-      ctx->k_ = mlkem512_k;
-      ctx->eta1_ = mlkem512_eta1;
-      ctx->compressed_poly_len_ = mlkem512_compressed_poly_len;
-      ctx->poly_vec_len_ = mlkem512_poly_vec_len;
-      ctx->compressed_poly_vec_len_ = mlkem512_compressed_poly_vec_len;
-      ctx->ek_len_ = mlkem512_ek_len;
-      ctx->dk_len_ = mlkem512_dk_len;
-      break;
-    case mlkem_set::mlkem_768:
-      ctx->k_ = mlkem768_k;
-      ctx->eta1_ = mlkem768_eta1;
-      ctx->compressed_poly_len_ = mlkem768_compressed_poly_len;
-      ctx->poly_vec_len_ = mlkem768_poly_vec_len;
-      ctx->compressed_poly_vec_len_ = mlkem768_compressed_poly_vec_len;
-      ctx->ek_len_ = mlkem768_ek_len;
-      ctx->dk_len_ = mlkem768_dk_len;
-      break;
-    case mlkem_set::mlkem_1024:
-      ctx->k_ = mlkem1024_k;
-      ctx->eta1_ = mlkem1024_eta1;
-      ctx->compressed_poly_len_ = mlkem1024_compressed_poly_len;
-      ctx->poly_vec_len_ = mlkem1024_poly_vec_len;
-      ctx->compressed_poly_vec_len_ = mlkem1024_compressed_poly_vec_len;
-      ctx->ek_len_ = mlkem1024_ek_len;
-      ctx->dk_len_ = mlkem1024_dk_len;
-      break;
-    default:
-      return;
-  }
-}
+void mlkem_ctx_init(mlkem_set set, mlkem_ctx *ctx) noexcept;
+
 
 /**
  * Key generation scheme, specified as algo 16 and 19

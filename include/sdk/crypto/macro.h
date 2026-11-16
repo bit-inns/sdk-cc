@@ -24,6 +24,7 @@ inline constexpr unsigned int aes256_key_len = 32;
 inline constexpr unsigned int aes128_rounds = 10;
 inline constexpr unsigned int aes192_rounds = 12;
 inline constexpr unsigned int aes256_rounds = 14;
+/// @brief max of aes round
 inline constexpr unsigned int aes_max_rounds = 14;
 
 inline constexpr unsigned int aes_round_key_len = 16;
@@ -40,8 +41,21 @@ namespace sdk::crypto::sha
 inline constexpr unsigned int seed_len = 32;
 
 inline constexpr unsigned int hash128_len = 16;
+inline constexpr unsigned int hash224_len = 28;
 inline constexpr unsigned int hash256_len = 32;
 inline constexpr unsigned int hash512_len = 64;
+
+
+enum class sha3_set
+{
+  sha3_224,
+  sha3_256,
+  sha3_512,
+};
+
+inline constexpr unsigned int sha3_224_rate = 144;
+inline constexpr unsigned int sha3_256_rate = 136;
+inline constexpr unsigned int sha3_512_rate = 72;
 
 
 enum class shake_set
@@ -54,25 +68,36 @@ inline constexpr unsigned int keccak_rounds = 24;
 
 /// keccak-f[1600] permutation uses a 1600-bit (200-byte) unsigned internal state
 /// r = 1344 bits / 168 bytes, c = 256 bits
+
 inline constexpr unsigned int shake128_rate = 168;
 inline constexpr unsigned int shake256_rate = 136;
 
-inline constexpr uint8_t shake_suffix = 0x1f;
-
-
-enum class sha3_set
-{
-  sha3_256,
-  sha3_512,
-};
-
-inline constexpr unsigned int sha3_256_rate = 136;
-inline constexpr unsigned int sha3_512_rate = 72;
-
-inline constexpr uint8_t sha3_suffix = 0x06;
-
 
 } // namespace sdk::crypto::sha
+
+
+namespace sdk::crypto::hmac
+{
+
+
+inline constexpr unsigned int hash128_len = 16;
+inline constexpr unsigned int hash224_len = 28;
+inline constexpr unsigned int hash256_len = 32;
+inline constexpr unsigned int hash512_len = 64;
+
+
+enum class hmac_sha3_set
+{
+  hmac_sha3_224,
+  hmac_sha3_256,
+  hmac_sha3_512,
+};
+
+/// @brief max of the sha3 absorb rates
+inline constexpr unsigned int hmac_sha3_pad_len = 144;
+
+
+} // namespace sdk::crypto::hmac
 
 
 namespace sdk::crypto::mlkem

@@ -1,5 +1,7 @@
 #include "sdk/crypto/sha/sha3.h"
 
+#include <cstring>
+
 
 namespace sdk::crypto::sha
 {
@@ -309,129 +311,147 @@ namespace sdk::crypto::sha
   }
 
 
-  inline void keccak_init(uint64_t s[25]) { for (int i = 0; i < 25; ++i) { s[i] = 0; } }
-
-  inline unsigned int keccak_absorb(uint64_t s[25], unsigned int pos, unsigned int r, const uint8_t *in, size_t inlen) {
-    unsigned int i;
-    while (pos + inlen >= r) {
-      for (int i = pos; i < r; ++i) { s[i/8] ^= (uint64_t)*in++ << 8 * (i % 8); }
-      inlen -= (r - pos);
-      keccakf1600_state_permute(s);
-      pos = 0;
-    }
-    for (i = pos; i < pos + inlen; ++i) { s[i/8] ^= (uint64_t)(*in++) << 8 * (i % 8); }
-    return i;
-  }
-
-  inline void keccak_finalize(uint64_t s[25], unsigned int pos, unsigned int r, uint8_t p) {
-    s[pos/8] ^= (uint64_t)(p) << 8 * (pos % 8);
-    s[r/8-1] ^= 1ULL << 63;
-  }
-
-  inline unsigned int keccak_squeeze(uint8_t *out, size_t outlen, uint64_t s[25], unsigned int pos, unsigned int r) {
-    int i = 0;
-    while (outlen) {
-      if (pos == r) {
-        keccakf1600_state_permute(s);
-        pos = 0;
-      }
-      for (i = pos; i < r && i < outlen + pos; ++i) { *out++ = s[i/8] >> 8 * (i % 8); }
-      outlen -= (i - pos);
-      pos = i;
-    }
-    return pos;
-  }
-
-  inline void keccak_absorb_once(uint64_t s[25], unsigned int r, const uint8_t *in, size_t inlen, uint8_t p) {
-    int i;
-    for (int i = 0; i < 25; ++i) { s[i] = 0; }
-    while (inlen >= r) {
-      for (i = 0; i < r / 8; ++i) { s[i] ^= load64(in + 8 * i); }
-      in += r;
-      inlen -= r;
-      keccakf1600_state_permute(s);
-    }
-    for (i = 0; i < inlen; ++i) { s[i/8] ^= (uint64_t)(in[i]) << 8 * (i % 8); }
-    s[i/8] ^= (uint64_t)(p) << 8 * (i % 8);
-    s[(r-1)/8] ^= 1ULL << 63;
-  }
-
-  inline void keccak_squeeze_blocks(uint8_t *out, size_t nblocks, uint64_t s[25], unsigned int r) {
-    while (nblocks) {
-      keccakf1600_state_permute(s);
-      for (int i = 0; i < r / 8; ++i) {
-        save64(out + 8 * i, s[i]);
-      }
-      out += r;
-      nblocks -= 1;
-    }
-  }
-
-
   } // namespace impl
 
-  
-void shake_init(keccak_ctx *ctx) {
-  impl::keccak_init(ctx->s_);
+
+void keccak_ctx_init(sha3_set set, keccak_ctx *ctx) noexcept {
+  if (!ctx) return;
   ctx->p_ = 0;
+  switch (set) {
+    case sha3_set::sha3_224: {
+      ctx->r_ = sha3_224_rate; 
+      break;
+    }
+    case sha3_set::sha3_256: {
+      ctx->r_ = sha3_256_rate; 
+      break;
+    }
+    case sha3_set::sha3_512: {
+      ctx->r_ = sha3_512_rate; 
+      break;
+    }
+    default: return;
+  }
+  ctx->suffix_ = 0x06;
+  for (int i = 0; i < 25; ++i) { ctx->s_[i] = 0; }
 }
 
-void shake_absorb(keccak_ctx *ctx, const uint8_t *in, size_t inlen) {
-  ctx->p_ = impl::keccak_absorb(ctx->s_, ctx->p_, ctx->r_, in, inlen);
+void keccak_ctx_init(shake_set set, keccak_ctx *ctx) noexcept {
+  if (!ctx) return;
+  ctx->p_ = 0;
+  switch (set) {
+    case shake_set::shake128: {
+      ctx->r_ = shake128_rate;
+      break;
+    }
+    case shake_set::shake256: {
+      ctx->r_ = shake256_rate;
+      break;
+    }
+    default: return;
+  }
+  ctx->suffix_ = 0x1f;
+  for (int i = 0; i < 25; ++i) { ctx->s_[i] = 0; }
 }
 
-void shake_finalize(keccak_ctx *ctx) {
-  impl::keccak_finalize(ctx->s_, ctx->p_, ctx->r_, 0x1f);
+void keccak_absorb(keccak_ctx *ctx, const uint8_t *in, size_t inlen) noexcept {
+  if (!ctx) return;
+  while (ctx->p_ + inlen >= ctx->r_) {
+    for (int i = ctx->p_; i < ctx->r_; ++i) { 
+      ctx->s_[i/8] ^= (uint64_t)*in++ << 8 * (i % 8); 
+    }
+    inlen -= (ctx->r_ - ctx->p_);
+    impl::keccakf1600_state_permute(ctx->s_);
+    ctx->p_ = 0;
+  }
+  for (int i = 0; i < inlen; ++i) { 
+    ctx->s_[ctx->p_/8] ^= (uint64_t)(*in++) << 8 * (ctx->p_ % 8); 
+    ctx->p_++;
+  }
+}
+
+void keccak_finalize(keccak_ctx *ctx) noexcept {
+  if (!ctx) return;
+  ctx->s_[ctx->p_/8] ^= (uint64_t)(ctx->suffix_) << 8 * (ctx->p_ % 8);
+  ctx->s_[ctx->r_/8-1] ^= 1ULL << 63;
   ctx->p_ = ctx->r_;
 }
 
-void shake_squeeze(keccak_ctx *ctx, uint8_t *out, size_t len) {
-  ctx->p_ = impl::keccak_squeeze(out, len, ctx->s_, ctx->p_, ctx->r_);
+void keccak_squeeze(keccak_ctx *ctx, uint8_t *out, size_t outlen) noexcept {
+  if (!ctx) return;
+  while (outlen) {
+    if (ctx->p_ == ctx->r_) {
+      impl::keccakf1600_state_permute(ctx->s_);
+      ctx->p_ = 0;
+    }
+    int i = 0;
+    for (; ctx->p_ < ctx->r_ && i < outlen; ++i) { 
+      *out++ = ctx->s_[ctx->p_/8] >> 8 * (ctx->p_ % 8); 
+      ctx->p_++;
+    }
+    outlen -= (i);
+  }
 }
 
-void shake_absorb_once(keccak_ctx *ctx, const uint8_t *in, size_t inlen) {
-  impl::keccak_absorb_once(ctx->s_, ctx->r_, in, inlen, ctx->suffix_);
+void keccak_absorb_at_once(keccak_ctx *ctx, const uint8_t *in, size_t inlen) noexcept {
+  ::memset(ctx->s_, 0, sizeof(ctx->s_));
+  int i;
+  while (inlen >= ctx->r_) {
+    for (i = 0; i < ctx->r_/8; ++i) { ctx->s_[i] ^= impl::load64(in + 8 * i); }
+    in += ctx->r_;
+    inlen -= ctx->r_;
+    impl::keccakf1600_state_permute(ctx->s_);
+  }
+  for (i = 0; i < inlen; ++i) { ctx->s_[i/8] ^= (uint64_t)(in[i]) << 8 * (i % 8); }
+  ctx->s_[i/8] ^= (uint64_t)(ctx->suffix_) << 8 * (i % 8);
+  ctx->s_[(ctx->r_-1)/8] ^= 1ULL << 63;
   ctx->p_ = ctx->r_;
 }
 
-void shake_squeeze_blocks(keccak_ctx *ctx, uint8_t *out, size_t nblocks) {
-  impl::keccak_squeeze_blocks(out, nblocks, ctx->s_, ctx->r_);
+void keccak_squeeze_blocks(keccak_ctx *ctx, uint8_t *out, size_t nblocks) noexcept {
+  while (nblocks) {
+    impl::keccakf1600_state_permute(ctx->s_);
+    for (int i = 0; i < ctx->r_/8; ++i) { impl::save64(out+8*i, ctx->s_[i]); }
+    out += ctx->r_;
+    nblocks -= 1;
+  }
 }
+
 
 void shake(shake_set set, uint8_t *out, size_t outlen, const uint8_t *in, size_t inlen) noexcept {
   keccak_ctx ctx;
-  make_keccak_ctx(set, &ctx);
+  keccak_ctx_init(set, &ctx);
   
-  std::memset(ctx.s_, 0, sizeof(ctx.s_));
-  shake_absorb_once(&ctx, in, inlen);
+  keccak_absorb_at_once(&ctx, in, inlen);
   size_t nblocks = outlen / ctx.r_;
-  shake_squeeze_blocks(&ctx, out, nblocks);
+  keccak_squeeze_blocks(&ctx, out, nblocks);
   outlen -= nblocks * ctx.r_;
   out += nblocks * ctx.r_;
-  shake_squeeze(&ctx, out, outlen);
+  keccak_squeeze(&ctx, out, outlen);
 }
 
 
 void sha3(sha3_set set, uint8_t *out, const uint8_t *in, size_t inlen) noexcept {
   keccak_ctx ctx;
+  keccak_ctx_init(set, &ctx);
+
   unsigned int hash_len;
-  switch (set) {
-    case sha3_set::sha3_256:
-      ctx.r_ = sha3_256_rate;
-      ctx.p_ = 0;
-      ctx.suffix_ = sha3_suffix;
-      hash_len = hash256_len;
-      break;
-    case sha3_set::sha3_512:
-      ctx.r_ = sha3_512_rate;
-      ctx.p_ = 0;
-      ctx.suffix_ = sha3_suffix;
-      hash_len = hash512_len;
-      break;
-    default:
+  switch (set)
+  {
+    case sha3_set::sha3_224: {
       return;
+    }
+    case sha3_set::sha3_256: {
+      hash_len = hash256_len; 
+      break;
+    }
+    case sha3_set::sha3_512: {
+      hash_len = hash512_len; 
+      break;
+    }
+    default: return;
   }
-  impl::keccak_absorb_once(ctx.s_, ctx.r_, in, inlen, ctx.suffix_);
+  keccak_absorb_at_once(&ctx, in, inlen);
   impl::keccakf1600_state_permute(ctx.s_);
   for (int i = 0; i < hash_len/8; ++i) { impl::save64(out+8*i, ctx.s_[i]); }
 }
