@@ -43,7 +43,7 @@ target_compile_features(serialization INTERFACE cxx_std_23)
 
 
 add_library(sdk INTERFACE)
-add_library(sdk::sdk ALIAS sdk)
+add_library(bit-inns::sdk ALIAS sdk)
 target_link_libraries(sdk INTERFACE sdk::compat sdk::crypto sdk::serialization)
 
 
