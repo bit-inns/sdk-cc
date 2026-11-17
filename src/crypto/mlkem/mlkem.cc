@@ -85,7 +85,7 @@ namespace sdk::crypto::mlkem
   }
 
   constexpr size_t mat_nblocks =
-    (12 * mlkem_n / 8 * (1 << 12) / mlkem_q + sha::shake128_rate) / sha::shake128_rate;
+    (12 * mlkem_n / 8 * (1 << 12) / mlkem_q + sha::impl::shake128_rate) / sha::impl::shake128_rate;
 
 
   static unsigned int rej_sample_uniform(
@@ -109,7 +109,7 @@ namespace sdk::crypto::mlkem
 
   static void gen_matrix(const mlkem_ctx *ctx, poly_vec *a, const uint8_t seed[seed_len], int transposed) {
     unsigned int cnt, buflen;
-    uint8_t buf[mat_nblocks*sha::shake128_rate];
+    uint8_t buf[mat_nblocks*sha::impl::shake128_rate];
 
     sha::keccak_ctx keccak_ctx;
     sha::keccak_ctx_init(sha::shake_set::shake128, &keccak_ctx);
@@ -122,11 +122,11 @@ namespace sdk::crypto::mlkem
           shake128_absorb(&keccak_ctx, seed, j, i);
         }
         sha::keccak_squeeze_blocks(&keccak_ctx, buf, mat_nblocks);
-        buflen = mat_nblocks * sha::shake128_rate;
+        buflen = mat_nblocks * sha::impl::shake128_rate;
         cnt = rej_sample_uniform(a[i].vec[j].coeffs, mlkem_n, buf, buflen);
         while (cnt < mlkem_n) {
           sha::keccak_squeeze_blocks(&keccak_ctx, buf, 1);
-          buflen = sha::shake128_rate;
+          buflen = sha::impl::shake128_rate;
           cnt += rej_sample_uniform(a[i].vec[j].coeffs+cnt, mlkem_n-cnt, buf, buflen);
         }
       }
@@ -302,47 +302,50 @@ namespace sdk::crypto::mlkem
   }
 
 
+  bool mlkem_ctx_init(mlkem_set set, mlkem_ctx *ctx) noexcept {
+    if (!ctx) return false;
+    switch (set) {
+      case mlkem_set::mlkem_512:
+        ctx->k_ = mlkem512_k;
+        ctx->eta1_ = mlkem512_eta1;
+        ctx->compressed_poly_len_ = mlkem512_compressed_poly_len;
+        ctx->poly_vec_len_ = mlkem512_poly_vec_len;
+        ctx->compressed_poly_vec_len_ = mlkem512_compressed_poly_vec_len;
+        ctx->ek_len_ = mlkem512_ek_len;
+        ctx->dk_len_ = mlkem512_dk_len;
+        break;
+      case mlkem_set::mlkem_768:
+        ctx->k_ = mlkem768_k;
+        ctx->eta1_ = mlkem768_eta1;
+        ctx->compressed_poly_len_ = mlkem768_compressed_poly_len;
+        ctx->poly_vec_len_ = mlkem768_poly_vec_len;
+        ctx->compressed_poly_vec_len_ = mlkem768_compressed_poly_vec_len;
+        ctx->ek_len_ = mlkem768_ek_len;
+        ctx->dk_len_ = mlkem768_dk_len;
+        break;
+      case mlkem_set::mlkem_1024:
+        ctx->k_ = mlkem1024_k;
+        ctx->eta1_ = mlkem1024_eta1;
+        ctx->compressed_poly_len_ = mlkem1024_compressed_poly_len;
+        ctx->poly_vec_len_ = mlkem1024_poly_vec_len;
+        ctx->compressed_poly_vec_len_ = mlkem1024_compressed_poly_vec_len;
+        ctx->ek_len_ = mlkem1024_ek_len;
+        ctx->dk_len_ = mlkem1024_dk_len;
+        break;
+      default: return false;
+    }
+    return true;
+  }
+
+
   } // namespace impl
 
 
-void mlkem_ctx_init(mlkem_set set, mlkem_ctx *ctx) noexcept {
-  switch (set) {
-    case mlkem_set::mlkem_512:
-      ctx->k_ = mlkem512_k;
-      ctx->eta1_ = mlkem512_eta1;
-      ctx->compressed_poly_len_ = mlkem512_compressed_poly_len;
-      ctx->poly_vec_len_ = mlkem512_poly_vec_len;
-      ctx->compressed_poly_vec_len_ = mlkem512_compressed_poly_vec_len;
-      ctx->ek_len_ = mlkem512_ek_len;
-      ctx->dk_len_ = mlkem512_dk_len;
-      break;
-    case mlkem_set::mlkem_768:
-      ctx->k_ = mlkem768_k;
-      ctx->eta1_ = mlkem768_eta1;
-      ctx->compressed_poly_len_ = mlkem768_compressed_poly_len;
-      ctx->poly_vec_len_ = mlkem768_poly_vec_len;
-      ctx->compressed_poly_vec_len_ = mlkem768_compressed_poly_vec_len;
-      ctx->ek_len_ = mlkem768_ek_len;
-      ctx->dk_len_ = mlkem768_dk_len;
-      break;
-    case mlkem_set::mlkem_1024:
-      ctx->k_ = mlkem1024_k;
-      ctx->eta1_ = mlkem1024_eta1;
-      ctx->compressed_poly_len_ = mlkem1024_compressed_poly_len;
-      ctx->poly_vec_len_ = mlkem1024_poly_vec_len;
-      ctx->compressed_poly_vec_len_ = mlkem1024_compressed_poly_vec_len;
-      ctx->ek_len_ = mlkem1024_ek_len;
-      ctx->dk_len_ = mlkem1024_dk_len;
-      break;
-    default:
-      return;
-  }
-}
+bool mlkem_key_gen(mlkem_set set, uint8_t *ek, uint8_t *dk) noexcept {
+  if (!ek || !dk) return false;
 
-  
-void mlkem_key_gen(mlkem_set set, uint8_t *ek, uint8_t *dk) noexcept {
-  mlkem_ctx ctx;
-  mlkem_ctx_init(set, &ctx);
+  impl::mlkem_ctx ctx;
+  if (!impl::mlkem_ctx_init(set, &ctx)) return false;
 
   uint8_t seeds[2*seed_len];
   gen_rand_bytes(seeds, 2*seed_len);
@@ -354,54 +357,64 @@ void mlkem_key_gen(mlkem_set set, uint8_t *ek, uint8_t *dk) noexcept {
   sha::sha3(sha::sha3_set::sha3_256, dk+ctx.poly_vec_len_+ctx.poly_vec_len_+seed_len, ek,
             ctx.poly_vec_len_+seed_len);
   /// rejection value z
-  memcpy(dk+2*ctx.poly_vec_len_+seed_len+sha::hash256_len, seeds+seed_len, seed_len);
+  memcpy(dk+2*ctx.poly_vec_len_+seed_len+hash256_len, seeds+seed_len, seed_len);
+
+  return true;
 }
 
-void mlkem_encap(mlkem_set set, uint8_t *msg, uint8_t *sk, const uint8_t *ek) noexcept {
-  mlkem_ctx ctx;
-  mlkem_ctx_init(set, &ctx);
+bool mlkem_encap(mlkem_set set, uint8_t *msg, uint8_t *sk, const uint8_t *ek) noexcept {
+  if (!msg || !sk || !ek) return false;
+  
+  impl::mlkem_ctx ctx;
+  if (!impl::mlkem_ctx_init(set, &ctx)) return false;
 
   uint8_t seed[seed_len];
   gen_rand_bytes(seed, seed_len);
 
-  uint8_t buf[seed_len+sha::hash256_len];
+  uint8_t buf[seed_len+hash256_len];
   uint8_t kr[64]; /// hash of key and randomness
 
   memcpy(buf, seed, seed_len);
 
   sha::sha3(sha::sha3_set::sha3_256, buf+seed_len, ek, ctx.poly_vec_len_+seed_len);
-  sha::sha3(sha::sha3_set::sha3_512, kr, buf, seed_len+sha::hash256_len);
+  sha::sha3(sha::sha3_set::sha3_512, kr, buf, seed_len+hash256_len);
 
   impl::indcpa_enc(&ctx, msg, buf, ek, kr+seed_len);
 
   memcpy(sk, kr, seed_len);
+  
+  return true;
 }
 
-void mlkem_decap(mlkem_set set, uint8_t *ss, uint8_t *cipher, uint8_t *dk) noexcept {
-  mlkem_ctx ctx;
-  mlkem_ctx_init(set, &ctx);
+bool mlkem_decap(mlkem_set set, uint8_t *ss, uint8_t *cipher, uint8_t *dk) noexcept {
+  if (!ss || !cipher || !dk) return false;
+  
+  impl::mlkem_ctx ctx;
+  if (!impl::mlkem_ctx_init(set, &ctx)) return false;
 
   int fail;
   /// cipher text decrypted, contains shared key and random seed for fo transform
-  uint8_t buf[mlkem_msg_len+sha::hash256_len];
+  uint8_t buf[mlkem_msg_len+hash256_len];
   /// key and random seed used to re-encrypt
   uint8_t kr[mlkem_msg_len+seed_len];
   /// used to store newly generated cipher
-  uint8_t cmp[mlkem_max_compressed_poly_vec_len+mlkem_max_compressed_poly_len];
+  uint8_t cmp[impl::mlkem_max_compressed_poly_vec_len+impl::mlkem_max_compressed_poly_len];
   const uint8_t *ek = dk + ctx.poly_vec_len_;
 
   impl::indcpa_dec(&ctx, buf, cipher, dk);
 
-  memcpy(buf+mlkem_msg_len, dk+2*ctx.poly_vec_len_+seed_len, sha::hash256_len); /// extract hash of encap key
-  sha::sha3(sha::sha3_set::sha3_512, kr, buf, mlkem_msg_len+sha::hash256_len);
+  memcpy(buf+mlkem_msg_len, dk+2*ctx.poly_vec_len_+seed_len, hash256_len); /// extract hash of encap key
+  sha::sha3(sha::sha3_set::sha3_512, kr, buf, mlkem_msg_len+hash256_len);
 
   impl::indcpa_enc(&ctx, cmp, buf, ek, kr+mlkem_msg_len); /// recalculate encrypted msg
 
   fail = ccmp(cipher, cmp, ctx.compressed_poly_vec_len_+ctx.compressed_poly_len_);
 
-  shake256_rkprf(&ctx, ss, dk+2*ctx.poly_vec_len_+seed_len+sha::hash256_len, cipher); /// compute rejection key
+  shake256_rkprf(&ctx, ss, dk+2*ctx.poly_vec_len_+seed_len+hash256_len, cipher); /// compute rejection key
 
   cmov_uint8(kr, ss, seed_len, !fail);
+
+  return true;
 }
 
 

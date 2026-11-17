@@ -7,7 +7,7 @@
 #include "sdk/crypto/sha/sha3.h"
 
 
-namespace sdk::crypto::mlkem
+namespace sdk::crypto::mlkem::impl
 {
 
 
@@ -30,11 +30,11 @@ void shake256_prf(uint8_t *out, size_t len, const uint8_t key[seed_len], uint8_t
  * @param input actual cipher text received over the network, len: compressed_poly_vec_len+compressed_poly_len
  */
 void shake256_rkprf(
-  const mlkem_ctx *mlkem_ctx, uint8_t out[sha::hash256_len], const uint8_t key[seed_len], const uint8_t *input
+  const mlkem_ctx *mlkem_ctx, uint8_t out[hash256_len], const uint8_t key[seed_len], const uint8_t *input
 );
 
 
-} // namespace sdk::crypto::mlkem
+} // namespace sdk::crypto::mlkem::impl
 
 
 #endif // #ifndef SDK_CRYPTO_MLKEM_SHAKE_H

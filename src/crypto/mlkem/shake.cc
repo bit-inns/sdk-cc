@@ -5,7 +5,7 @@
 #include "sdk/crypto/mlkem/mlkem.h"
 
 
-namespace sdk::crypto::mlkem
+namespace sdk::crypto::mlkem::impl
 {
 
 
@@ -26,7 +26,7 @@ void shake256_prf(uint8_t *out, size_t len, const uint8_t key[seed_len], uint8_t
 }
 
 void shake256_rkprf(
-  const mlkem_ctx *mlkem_ctx, uint8_t out[sha::hash256_len], const uint8_t key[seed_len], const uint8_t *input
+  const mlkem_ctx *mlkem_ctx, uint8_t out[hash256_len], const uint8_t key[seed_len], const uint8_t *input
 ) {
   sha::keccak_ctx keccak_ctx;
   sha::keccak_ctx_init(sha::shake_set::shake256, &keccak_ctx);
@@ -37,4 +37,4 @@ void shake256_rkprf(
 }
 
 
-} // namespace sdk::crypto::mlkem
+} // namespace sdk::crypto::mlkem::impl

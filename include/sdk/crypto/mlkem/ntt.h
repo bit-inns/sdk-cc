@@ -6,7 +6,7 @@
 #include "sdk/crypto/macro.h"
 
 
-namespace sdk::crypto::mlkem
+namespace sdk::crypto::mlkem::impl
 {
 
 
@@ -41,7 +41,7 @@ void inv_ntt(int16_t v[256]);
 void basemul(int16_t p[2], const int16_t a[2], const int16_t b[2], int16_t zeta);
 
 
-} // namespace sdk::crypto::mlkem
+} // namespace sdk::crypto::mlkem::impl
 
 
 #endif // #ifndef SDK_CRYPTO_MLKEM_NTT_H

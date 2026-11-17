@@ -3,7 +3,7 @@
 #include "sdk/crypto/mlkem/mlkem.h"
 
 
-namespace sdk::crypto::mlkem
+namespace sdk::crypto::mlkem::impl
 {
 
 
@@ -305,4 +305,4 @@ void poly_vec_decompress(const mlkem_ctx *ctx, const uint8_t *in, poly_vec *p) {
 }
 
 
-} // namespace sdk::crypto::mlkem
+} // namespace sdk::crypto::mlkem::impl
