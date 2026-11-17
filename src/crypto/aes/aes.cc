@@ -1,5 +1,7 @@
 #include "sdk/crypto/aes/aes.h"
 
+#include <cstring>
+
 
 namespace sdk::crypto::aes
 {
@@ -413,9 +415,9 @@ namespace sdk::crypto::aes
   void key_expansion(aes_ctx *ctx, const uint8_t *key) {
     uint32_t words[(aes_max_rounds+1)*aes_round_key_len/aes_key_word_len];
     const int nk = ctx->kl_ / aes_key_word_len;
-    std::memcpy(words, key, ctx->kl_);
+    ::memcpy(words, key, ctx->kl_);
     uint32_t rcon;
-    std::memcpy(&rcon, "\1\0\0\0", sizeof(rcon));
+    ::memcpy(&rcon, "\1\0\0\0", sizeof(rcon));
     for (int i = nk; i < (ctx->nr_+1)*(aes_round_key_len/aes_key_word_len); ++i) {
       uint32_t temp = words[i-1];
       if (i % nk == 0) {
@@ -428,15 +430,15 @@ namespace sdk::crypto::aes
       }
       words[i] = words[i-nk] ^ temp;
     }
-    std::memcpy(ctx->round_keys_, words, (ctx->nr_+1)*aes_round_key_len);
+    ::memcpy(ctx->round_keys_, words, (ctx->nr_+1)*aes_round_key_len);
   }
 
   void cipher(aes_ctx *ctx, const unsigned char *in, unsigned char *out) {
     uint64_t w[aes_max_rounds+1][aes_block_len/sizeof(uint64_t)];
     int i;
 
-    std::memcpy(ctx->state_, in, aes_block_len);
-    std::memcpy(w, ctx->round_keys_, (ctx->nr_+1)*aes_round_key_len);
+    ::memcpy(ctx->state_, in, aes_block_len);
+    ::memcpy(w, ctx->round_keys_, (ctx->nr_+1)*aes_round_key_len);
 
     add_round_key(ctx->state_, w[0]);
 
@@ -460,12 +462,12 @@ namespace sdk::crypto::aes
     uint64_t w[aes_max_rounds+1][aes_block_len/sizeof(uint64_t)];
     int i;
 
-    std::memcpy(ctx->state_, in, aes_block_len);
-    std::memcpy(w, ctx->round_keys_, (ctx->nr_ + 1)*aes_round_key_len);
+    ::memcpy(ctx->state_, in, aes_block_len);
+    ::memcpy(w, ctx->round_keys_, (ctx->nr_+1)*aes_round_key_len);
 
     add_round_key(ctx->state_, w[ctx->nr_]);
 
-    for (i = ctx->nr_ - 1; i > 0; i--) {
+    for (i = ctx->nr_-1; i > 0; i--) {
       inv_shift_rows(ctx->state_);
       inv_sub_long(&ctx->state_[0]);
       inv_sub_long(&ctx->state_[1]);
@@ -478,7 +480,7 @@ namespace sdk::crypto::aes
     inv_sub_long(&ctx->state_[1]);
     add_round_key(ctx->state_, w[0]);
 
-    memcpy(out, ctx->state_, 16);
+    ::memcpy(out, ctx->state_, 16);
   }
 
 
@@ -486,10 +488,8 @@ namespace sdk::crypto::aes
    * Initialize the context for the selected AES parameter set.
    * @param ctx context to initialize before encryption or decryption.
    * @param set AES parameter set to use.
-   * @param key key containing 16, 24, or 32 bytes for AES-128, AES-192, or AES-256.
-   * @throws std::invalid_argument for null pointers or an unsupported set.
    */
-  void init(aes_set set, aes_ctx *ctx, const uint8_t *key) noexcept {
+  bool init(aes_set set, aes_ctx *ctx, const uint8_t *key) noexcept {
     switch (set) {
       case aes_set::aes128:
         ctx->nr_ = aes128_rounds;
@@ -503,29 +503,33 @@ namespace sdk::crypto::aes
         ctx->nr_ = aes256_rounds;
         ctx->kl_ = aes256_key_len;
         break;
-      default:
-        return;
+      default: return false;
     }
-    std::memset(ctx->round_keys_, 0, sizeof(ctx->round_keys_));
-    std::memset(ctx->state_, 0, sizeof(ctx->state_));
-    impl::key_expansion(ctx, key);
+    ::memset(ctx->round_keys_, 0, sizeof(ctx->round_keys_));
+    ::memset(ctx->state_, 0, sizeof(ctx->state_));
+    key_expansion(ctx, key);
+    return true;
   }
 
 
   } // namespace impl
 
 
-void encrypt(aes_set set, const uint8_t *key, uint8_t out[aes_block_len], const uint8_t in[aes_block_len]) noexcept {
-  aes_ctx ctx;
-  impl::init(set, &ctx, key);
+bool encrypt(aes_set set, const uint8_t *key, const uint8_t *in, uint8_t *out) noexcept {
+  if (!key || !in || !out) return false;
+  impl::aes_ctx ctx;
+  if (!impl::init(set, &ctx, key)) return false;
   impl::cipher(&ctx, in, out);
+  return true;
 }
 
 
-void decrypt(aes_set set, const uint8_t *key, uint8_t out[aes_block_len], const uint8_t in[aes_block_len]) noexcept {
-  aes_ctx ctx;
-  impl::init(set, &ctx, key);
+bool decrypt(aes_set set, const uint8_t *key, const uint8_t *in, uint8_t *out) noexcept {
+  if (!key || !in || !out) return false;
+  impl::aes_ctx ctx;
+  if (!impl::init(set, &ctx, key)) return false;
   impl::inv_cipher(&ctx, in, out);
+  return true;
 }
 
 
