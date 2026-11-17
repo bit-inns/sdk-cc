@@ -36,7 +36,7 @@ bool hmac_sha3_ctx_init(hmac_sha3_set set, hmac_sha3_ctx *ctx, const uint8_t *k,
     ctx->ipad_[i] ^= k[i];
     ctx->opad_[i] ^= k[i];
   }
-  hmac_sha3_absorb(ctx, ctx->ipad_, ctx->keccak_ctx_.r_);
+  return hmac_sha3_absorb(ctx, ctx->ipad_, ctx->keccak_ctx_.r_);
 }
 
 bool hmac_sha3_absorb(hmac_sha3_ctx *ctx, const uint8_t *in, size_t inlen) noexcept {

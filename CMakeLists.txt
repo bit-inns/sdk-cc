@@ -53,6 +53,14 @@ option(SDK_BUILD_TESTS "Build SDK tests" OFF)
 if(SDK_BUILD_TESTS)
   enable_testing()
 
+  add_executable(sdk_aes_test tests/crypto/aes/aes.cc)
+  target_link_libraries(sdk_aes_test PRIVATE sdk::crypto)
+  add_test(NAME sdk_aes COMMAND sdk_aes_test)
+
+  add_executable(sdk_hmac_test tests/crypto/hmac/hmac.cc)
+  target_link_libraries(sdk_hmac_test PRIVATE sdk::crypto)
+  add_test(NAME sdk_hmac COMMAND sdk_hmac_test)
+
   add_executable(sdk_cbc_test tests/crypto/mode/cbc.cc)
   target_link_libraries(sdk_cbc_test PRIVATE sdk::crypto)
   add_test(NAME sdk_cbc COMMAND sdk_cbc_test)
