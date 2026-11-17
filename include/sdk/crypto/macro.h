@@ -4,6 +4,21 @@
 #include <cstdint>
 
 
+namespace sdk::crypto
+{
+
+  
+inline constexpr unsigned int hash128_len = 16;
+inline constexpr unsigned int hash256_len = 32;
+inline constexpr unsigned int hash512_len = 64;
+/// @brief max of hash lens
+inline constexpr unsigned int max_hash_len = 64;
+
+
+} // namespace sdk::crypto
+
+
+
 namespace sdk::crypto::aes
 {
 
@@ -68,11 +83,6 @@ namespace sdk::crypto::sha
 
 inline constexpr unsigned int seed_len = 32;
 
-inline constexpr unsigned int hash128_len = 16;
-inline constexpr unsigned int hash224_len = 28;
-inline constexpr unsigned int hash256_len = 32;
-inline constexpr unsigned int hash512_len = 64;
-
 
   namespace impl
   {
@@ -105,7 +115,6 @@ enum class sha3_set
 
 
   } // namespace impl
-  
 
 
 enum class shake_set
@@ -115,21 +124,12 @@ enum class shake_set
 };
 
 
-
-
 } // namespace sdk::crypto::sha
 
 
 namespace sdk::crypto::hmac
 {
 
-
-inline constexpr unsigned int hash128_len = 16;
-inline constexpr unsigned int hash224_len = 28;
-inline constexpr unsigned int hash256_len = 32;
-inline constexpr unsigned int hash512_len = 64;
-/// @brief max of hash lens
-inline constexpr unsigned int max_hash_len = 64;
 
 enum class hmac_sha3_set
 {
@@ -210,9 +210,9 @@ inline constexpr unsigned int mlkem512_ek_len = impl::mlkem512_poly_vec_len + se
 inline constexpr unsigned int mlkem768_ek_len = impl::mlkem768_poly_vec_len + seed_len;
 inline constexpr unsigned int mlkem1024_ek_len = impl::mlkem1024_poly_vec_len + seed_len;
 
-inline constexpr unsigned int mlkem512_dk_len = impl::mlkem512_poly_vec_len * 2 + seed_len * 2 + sha::hash256_len;
-inline constexpr unsigned int mlkem768_dk_len = impl::mlkem768_poly_vec_len * 2 + seed_len * 2 + sha::hash256_len;
-inline constexpr unsigned int mlkem1024_dk_len = impl::mlkem1024_poly_vec_len * 2 + seed_len * 2 + sha::hash256_len;
+inline constexpr unsigned int mlkem512_dk_len = impl::mlkem512_poly_vec_len * 2 + seed_len * 2 + hash256_len;
+inline constexpr unsigned int mlkem768_dk_len = impl::mlkem768_poly_vec_len * 2 + seed_len * 2 + hash256_len;
+inline constexpr unsigned int mlkem1024_dk_len = impl::mlkem1024_poly_vec_len * 2 + seed_len * 2 + hash256_len;
 
 
 } // namespace sdk::crypto::mlkem
