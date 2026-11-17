@@ -12,4 +12,6 @@ build
 .DS_Store
 
 # spec
-libs
+docs/*
+!docs/contribution
+libs/refs
