@@ -98,7 +98,6 @@ inline constexpr unsigned int seed_len = 32;
 
 enum class sha3_set
 {
-  sha3_224,
   sha3_256,
   sha3_512,
 };
@@ -133,7 +132,6 @@ namespace sdk::crypto::hmac
 
 enum class hmac_sha3_set
 {
-  hmac_sha3_224,
   hmac_sha3_256,
   hmac_sha3_512,
 };
