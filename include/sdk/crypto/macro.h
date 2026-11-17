@@ -84,7 +84,8 @@ inline constexpr unsigned int hash128_len = 16;
 inline constexpr unsigned int hash224_len = 28;
 inline constexpr unsigned int hash256_len = 32;
 inline constexpr unsigned int hash512_len = 64;
-
+/// @brief max of hash lens
+inline constexpr unsigned int max_hash_len = 64;
 
 enum class hmac_sha3_set
 {
