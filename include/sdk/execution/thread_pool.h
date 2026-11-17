@@ -49,6 +49,9 @@ public:
     }
   }
   
+  thread_pool(thread_pool&&) = delete;
+  
+  thread_pool &operator=(const thread_pool &tp) = delete;
 
   /**
    * Execute a task asynchronously. 
