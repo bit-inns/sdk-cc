@@ -21,6 +21,7 @@ add_library(crypto
   src/crypto/aes/aes.cc
   src/crypto/hmac/hmac.cc
   src/crypto/mlkem/mlkem.cc
+  src/crypto/mode/cbc.cc
   src/crypto/mlkem/ntt.cc
   src/crypto/mlkem/poly.cc
   src/crypto/mlkem/shake.cc
