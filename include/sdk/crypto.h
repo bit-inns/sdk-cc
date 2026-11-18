@@ -7,6 +7,8 @@
 
 #include "sdk/crypto/aes/aes.h"
 
+#include "sdk/crypto/hmac/hmac.h"
+
 #include "sdk/crypto/mlkem/mlkem.h"
 
 #include "sdk/crypto/mode/cbc.h"
