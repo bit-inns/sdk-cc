@@ -7,9 +7,9 @@
 #include <string>
 #include <utility>
 
-#include "concepts.h"
-#include "deserializer.h"
-#include "serializer.h"
+#include "sdk/serialization/concepts.h"
+#include "sdk/serialization/deserializer.h"
+#include "sdk/serialization/serializer.h"
 
 
 namespace sdk::serialization

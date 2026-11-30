@@ -1,9 +1,9 @@
 #ifndef SDK_SERIALIZATION_H
 #define SDK_SERIALIZATION_H
 
-#include "serialization/concepts.h"
-#include "serialization/deserializer.h"
-#include "serialization/impl.h"
-#include "serialization/serializer.h"
+#include "sdk/serialization/concepts.h"
+#include "sdk/serialization/deserializer.h"
+#include "sdk/serialization/impl.h"
+#include "sdk/serialization/serializer.h"
 
 #endif // #ifndef SDK_SERIALIZATION_H
