@@ -38,6 +38,15 @@ target_include_directories(execution INTERFACE "${INCLUDE}")
 target_compile_features(execution INTERFACE cxx_std_17)
 
 
+add_library(math
+  src/math/big_num.cc  
+  src/math/function.cc 
+)
+add_library(sdk::math ALIAS math)
+target_include_directories(math PUBLIC "${INCLUDE}")
+target_compile_features(math PUBLIC cxx_std_23)
+
+
 add_library(serialization INTERFACE)
 add_library(sdk::serialization ALIAS serialization)
 target_include_directories(serialization INTERFACE "${INCLUDE}")
@@ -72,4 +81,8 @@ if(SDK_BUILD_TESTS)
   add_executable(sdk_sha3_test tests/crypto/sha/sha3.cc)
   target_link_libraries(sdk_sha3_test PRIVATE sdk::crypto)
   add_test(NAME sdk_sha3 COMMAND sdk_sha3_test)
+
+  add_executable(sdk_big_num_test tests/math/big_num.cc)
+  target_link_libraries(sdk_big_num_test PRIVATE sdk::math)
+  add_test(NAME sdk_big_num COMMAND sdk_big_num_test)
 endif()
