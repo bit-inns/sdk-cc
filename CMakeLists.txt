@@ -6,7 +6,7 @@ project(sdk LANGUAGES CXX)
 set(INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 
 
-add_library(compat
+add_library(compat STATIC 
   src/compat/byte_swap.cc
   src/compat/endian.cc
 )
@@ -15,7 +15,7 @@ target_include_directories(compat PUBLIC "${INCLUDE}")
 target_compile_features(compat PUBLIC cxx_std_23)
 
 
-add_library(crypto
+add_library(crypto STATIC
   src/crypto/ctops.cc
   src/crypto/rand.cc
   src/crypto/aes/aes.cc
@@ -38,9 +38,8 @@ target_include_directories(execution INTERFACE "${INCLUDE}")
 target_compile_features(execution INTERFACE cxx_std_17)
 
 
-add_library(math
+add_library(math STATIC
   src/math/big_num.cc  
-  src/math/function.cc 
 )
 add_library(sdk::math ALIAS math)
 target_include_directories(math PUBLIC "${INCLUDE}")
@@ -55,7 +54,13 @@ target_compile_features(serialization INTERFACE cxx_std_23)
 
 add_library(sdk INTERFACE)
 add_library(bit-inns::sdk ALIAS sdk)
-target_link_libraries(sdk INTERFACE sdk::compat sdk::crypto sdk::serialization)
+target_link_libraries(sdk INTERFACE 
+  sdk::compat 
+  sdk::crypto 
+  sdk::execution
+  sdk::math
+  sdk::serialization
+)
 
 
 option(SDK_BUILD_TESTS "Build SDK tests" OFF)
