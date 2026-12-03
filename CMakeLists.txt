@@ -6,6 +6,14 @@ project(sdk LANGUAGES CXX)
 set(INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 
 
+add_library(ai STATIC
+  src/ai/math.cc
+)
+add_library(sdk::ai ALIAS ai)
+target_include_directories(ai PUBLIC "${INCLUDE}")
+target_compile_features(ai PUBLIC cxx_std_23)
+
+
 add_library(compat STATIC 
   src/compat/byte_swap.cc
   src/compat/endian.cc
@@ -55,6 +63,7 @@ target_compile_features(serialization INTERFACE cxx_std_23)
 add_library(sdk INTERFACE)
 add_library(bit-inns::sdk ALIAS sdk)
 target_link_libraries(sdk INTERFACE 
+  sdk::ai
   sdk::compat 
   sdk::crypto 
   sdk::execution
