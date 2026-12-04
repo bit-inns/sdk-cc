@@ -60,6 +60,14 @@ target_include_directories(serialization INTERFACE "${INCLUDE}")
 target_compile_features(serialization INTERFACE cxx_std_23)
 
 
+add_library(tui STATIC
+  src/tui/app.cc
+)
+add_library(sdk::tui ALIAS tui)
+target_include_directories(tui PUBLIC "${INCLUDE}")
+target_compile_features(tui PUBLIC cxx_std_23)
+
+
 add_library(sdk INTERFACE)
 add_library(bit-inns::sdk ALIAS sdk)
 target_link_libraries(sdk INTERFACE 
