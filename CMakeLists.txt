@@ -6,66 +6,44 @@ project(sdk LANGUAGES CXX)
 set(INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 
 
-add_library(ai STATIC
-  src/ai/math.cc
+function(add_sdk_library NAME TYPE SCOPE STANDARD)
+  set(SOURCES ${ARGN})
+  list(TRANSFORM SOURCES PREPEND "src/${NAME}/")
+
+  add_library(${NAME} ${TYPE} ${SOURCES})
+  add_library(sdk::${NAME} ALIAS ${NAME})
+
+  target_include_directories(${NAME} ${SCOPE} "${INCLUDE}")
+  target_compile_features(${NAME} ${SCOPE} cxx_std_${STANDARD})
+endfunction()
+
+
+add_sdk_library(ai STATIC PUBLIC 23
+  math.cc
 )
-add_library(sdk::ai ALIAS ai)
-target_include_directories(ai PUBLIC "${INCLUDE}")
-target_compile_features(ai PUBLIC cxx_std_23)
 
-
-add_library(compat STATIC 
-  src/compat/byte_swap.cc
-  src/compat/endian.cc
+add_sdk_library(compat STATIC PUBLIC 23 
+  byte_swap.cc endian.cc
 )
-add_library(sdk::compat ALIAS compat)
-target_include_directories(compat PUBLIC "${INCLUDE}")
-target_compile_features(compat PUBLIC cxx_std_23)
 
-
-add_library(crypto STATIC
-  src/crypto/ctops.cc
-  src/crypto/rand.cc
-  src/crypto/aes/aes.cc
-  src/crypto/hmac/hmac.cc
-  src/crypto/mlkem/mlkem.cc
-  src/crypto/mode/cbc.cc
-  src/crypto/mlkem/ntt.cc
-  src/crypto/mlkem/poly.cc
-  src/crypto/mlkem/shake.cc
-  src/crypto/sha/sha3.cc
+add_sdk_library(crypto STATIC PUBLIC 23
+  ctops.cc rand.cc
+  aes/aes.cc
+  hmac/hmac.cc
+  mode/cbc.cc
+  mlkem/mlkem.cc mlkem/ntt.cc mlkem/poly.cc mlkem/shake.cc
+  sha/sha3.cc
 )
-add_library(sdk::crypto ALIAS crypto)
-target_include_directories(crypto PUBLIC "${INCLUDE}")
-target_compile_features(crypto PUBLIC cxx_std_23)
 
+add_sdk_library(execution INTERFACE INTERFACE 17)
 
-add_library(execution INTERFACE)
-add_library(sdk::execution ALIAS execution)
-target_include_directories(execution INTERFACE "${INCLUDE}")
-target_compile_features(execution INTERFACE cxx_std_17)
-
-
-add_library(math STATIC
-  src/math/big_num.cc  
+add_sdk_library(math STATIC PUBLIC 23 
+  big_num.cc
 )
-add_library(sdk::math ALIAS math)
-target_include_directories(math PUBLIC "${INCLUDE}")
-target_compile_features(math PUBLIC cxx_std_23)
 
+add_sdk_library(serialization INTERFACE INTERFACE 23)
 
-add_library(serialization INTERFACE)
-add_library(sdk::serialization ALIAS serialization)
-target_include_directories(serialization INTERFACE "${INCLUDE}")
-target_compile_features(serialization INTERFACE cxx_std_23)
-
-
-add_library(tui STATIC
-  src/tui/app.cc
-)
-add_library(sdk::tui ALIAS tui)
-target_include_directories(tui PUBLIC "${INCLUDE}")
-target_compile_features(tui PUBLIC cxx_std_23)
+add_sdk_library(tui STATIC PUBLIC 23 app.cc)
 
 
 add_library(sdk INTERFACE)
@@ -77,6 +55,7 @@ target_link_libraries(sdk INTERFACE
   sdk::execution
   sdk::math
   sdk::serialization
+  sdk::tui
 )
 
 
