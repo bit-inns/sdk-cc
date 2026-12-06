@@ -4,13 +4,9 @@
 #include <cstdint>
 #include <string>
 
-#include "color.h"
-#include "macro.h"
-#include "terminal.h"
-
-#ifdef RGB
-#undef RGB
-#endif // #ifdef RGB
+#include "sdk/tui/macro.h"
+#include "sdk/tui/style.h"
+#include "sdk/tui/terminal.h"
 
 
 namespace sdk::tui
@@ -19,22 +15,11 @@ namespace sdk::tui
 
 struct cell
 {
-  bool blink_             : 1 = false;
-  bool bold_              : 1 = false;
-  bool dim_               : 1 = false;
-  bool italic_            : 1 = false;
-  bool inverted_          : 1 = false;
-  bool underlined_        : 1 = false;
-  bool underlined_double_ : 1 = false;
-  bool strikethrough_     : 1 = false;
-  bool automerge_         : 1 = false;
-
-  cell() = default;
-
-  uint8_t     hyperlink_        = 0;
-  std::string character_        = "";
-  color       background_color_ = color::default_value;
-  color       foreground_color_ = color::default_value;
+  uint8_t      hyperlink_        = 0;
+  std::string  character_        = "";
+  font         font_             = {};
+  utils::color background_color_ = utils::color::default_value;
+  utils::color foreground_color_ = utils::color::default_value;
 };
 
 
@@ -103,29 +88,6 @@ public:
   inline int dimx() const { return dimx_; }
   inline int dimy() const { return dimy_; }
 };
-
-
-/// Some helpers to make the outstream string to update the terminal view.
-
-
-  namespace details
-  {
-
-    
-  void set_color(std::string &s, const color &value, bool f);
-
-
-  } // namespace details
-
-
-void move_by(std::string &s, int r, int c);
-
-inline void set_val(std::string &s, char ch) { s.push_back(ch); }
-inline void set_val(std::string &s, std::string_view ch) { s.append(ch); }
-
-inline void set_foreground(std::string& output, const color& value) { details::set_color(output, value, true); }
-
-inline void set_background(std::string& output, const color& value) { details::set_color(output, value, false); }
 
 
 } // namespace sdk::tui
