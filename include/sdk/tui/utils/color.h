@@ -1,10 +1,10 @@
-#ifndef SDK_TUI_COLOR_H
-#define SDK_TUI_COLOR_H
+#ifndef SDK_TUI_UTILS_COLOR_H
+#define SDK_TUI_UTILS_COLOR_H
 
 #include <array>
 
 
-namespace sdk::tui
+namespace sdk::tui::utils
 {
 
 
@@ -129,7 +129,7 @@ inline color_info get_color_info(color::palette16 index) { return impl::palette2
 inline color_info get_color_info(color::palette256 index) { return impl::palette256[index]; }
 
 
-} // namespace sdk::tui
+} // namespace sdk::tui::utils
 
 
-#endif // #ifndef SDK_TUI_COLOR_H
+#endif // #ifndef SDK_TUI_UTILS_COLOR_H

@@ -1,8 +1,9 @@
-#include "sdk/tui/color.h"
+#include "sdk/tui/utils/color.h"
 
-#include "terminal.h"
+#include "sdk/tui/terminal.h"
 
-namespace sdk::tui
+
+namespace sdk::tui::utils
 {
 
 
@@ -278,13 +279,12 @@ color::color() : type_(color_type::palette1), red_(0), green_(0), blue_(0), alph
 color::color(palette1 index) : color() {}
 
 color::color(palette16 index) : type_(color_type::palette16), red_(index), alpha_(255) {
-  if (color_support() == color_type::palette1) { type_ = color_type::palette1; }
+  if (terminal::color_support() == color_type::palette1) { type_ = color_type::palette1; }
 } 
 
 color::color(palette256 index): type_(color_type::palette256), red_(index), alpha_(255) {
-  terminal_info ti = terminal_info::from_environment();
-  if (ti.color_support() >= color_type::palette256) return;  
-  if (ti.color_support() == color_type::palette1) {
+  if (terminal::color_support() >= color_type::palette256) return;  
+  if (terminal::color_support() == color_type::palette1) {
     type_ = color_type::palette1;
     return;
   } 
@@ -296,9 +296,9 @@ color::color(uint8_t red, uint8_t green, uint8_t blue, uint8_t alpha = 255)
     : type_(color_type::true_color), 
       red_(red), green_(green), blue_(blue), alpha_(alpha) 
 {
-  if (color_support() == color_type::true_color) return;
+  if (terminal::color_support() == color_type::true_color) return;
 
-  if (color_support() == color_type::palette1) {
+  if (terminal::color_support() == color_type::palette1) {
     type_ = color_type::palette1;
     return;
   }
@@ -320,7 +320,7 @@ color::color(uint8_t red, uint8_t green, uint8_t blue, uint8_t alpha = 255)
     }
   }
 
-  if (color_support() == color_type::palette256) {
+  if (terminal::color_support() == color_type::palette256) {
     type_ = color_type::palette256;
     red_ = best;
   } else {
@@ -353,4 +353,4 @@ color color::hsva(uint8_t hue, uint8_t saturation, uint8_t value, uint8_t alpha)
 };
 
   
-} // namespace sdk::tui
+} // namespace sdk::tui::utils
