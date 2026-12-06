@@ -1,6 +1,8 @@
 #ifndef SDK_TUI_STYLE_H
 #define SDK_TUI_STYLE_H
 
+#include <cstdint>
+
 #include "sdk/tui/utils/color.h"
 
 
@@ -10,9 +12,9 @@ namespace sdk::tui
 
 struct border
 {
-  enum type
+  enum type : uint8_t
   {
-    line, dot_line, none
+    light, dashed, heavy, double_line, rounded, none,
   };
 
   type type_      = none;
