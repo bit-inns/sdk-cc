@@ -30,6 +30,7 @@ terminal *terminal::instance() {
   return r;
 }
 
+
 terminal_dim terminal::size() {
   struct winsize w;
   const int status = ioctl(STDOUT_FILENO, TIOCGWINSZ, &w);
@@ -37,17 +38,31 @@ terminal_dim terminal::size() {
   return terminal_dim{w.ws_col, w.ws_row};
 }
 
-utils::color::color_type terminal::color_support() {
-  if (info_.no_color_ || info_.term_ == "dumb") { return utils::color::color_type::palette1; }
-  if (info_.colorterm_ == "truecolor" || 
-      info_.colorterm_ == "24bit"     || 
-      info_.colorterm_.find("-direct") != std::string::npos
-  ) {
-    return utils::color::color_type::true_color;
+
+  namespace impl
+  {
+
+
+  static utils::color::color_type color_support_helper(const terminal_info& info) {
+    if (info.no_color_ || info.term_ == "dumb") { return utils::color::color_type::palette1; }
+    if (info.colorterm_ == "truecolor" || 
+        info.colorterm_ == "24bit"     || 
+        info.colorterm_.find("-direct") != std::string::npos
+    ) {
+      return utils::color::color_type::true_color;
+    }
+    if (info.term_.find("256color") != std::string::npos) { return utils::color::color_type::palette256; }
   }
-  if (info_.term_.find("256color") != std::string::npos) { return utils::color::color_type::palette256; }
-  return utils::color::color_type::palette16;
+
+
+  } // namespace impl
+
+
+utils::color::color_type terminal::color_support() {
+  static utils::color::color_type res = impl::color_support_helper(info_);
+  return res;
 }
+
 
 void terminal::install(int stdin_fd) {
   if (f_) return;
@@ -77,6 +92,7 @@ void terminal::install(int stdin_fd) {
   f_ = true;
 }
 
+
 void terminal::uninstall(int stdin_fd) {
   if (!f_) return;
   if (old_) {
@@ -87,6 +103,7 @@ void terminal::uninstall(int stdin_fd) {
   }
   f_ = false;
 }
+
 
 terminal_dim terminal::fallback_size() {
 #if defined(__EMSCRIPTEN__)
