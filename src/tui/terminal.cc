@@ -25,20 +25,6 @@ terminal_info terminal_info::from_environment() {
 }
 
 
-terminal *terminal::instance() {
-  static terminal *r = new terminal();
-  return r;
-}
-
-
-terminal_dim terminal::size() {
-  struct winsize w;
-  const int status = ioctl(STDOUT_FILENO, TIOCGWINSZ, &w);
-  if (w.ws_col == 0 || w.ws_row == 0 || status < 0) { return fallback_size(); }
-  return terminal_dim{w.ws_col, w.ws_row};
-}
-
-
   namespace impl
   {
 
@@ -58,11 +44,22 @@ terminal_dim terminal::size() {
   } // namespace impl
 
 
+terminal *terminal::instance() {
+  static terminal *r = new terminal();
+  return r;
+}
+
+terminal_dim terminal::size() {
+  struct winsize w;
+  const int status = ioctl(STDOUT_FILENO, TIOCGWINSZ, &w);
+  if (w.ws_col == 0 || w.ws_row == 0 || status < 0) { return fallback_size(); }
+  return terminal_dim{w.ws_col, w.ws_row};
+}
+
 utils::color::color_type terminal::color_support() {
   static utils::color::color_type res = impl::color_support_helper(info_);
   return res;
 }
-
 
 void terminal::install(int stdin_fd) {
   if (f_) return;
@@ -103,7 +100,6 @@ void terminal::uninstall(int stdin_fd) {
   }
   f_ = false;
 }
-
 
 terminal_dim terminal::fallback_size() {
 #if defined(__EMSCRIPTEN__)
