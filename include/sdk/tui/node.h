@@ -14,13 +14,23 @@ namespace sdk::tui
 
 struct node
 {
+  static inline int id_counter_ = 0;
   int id_;
+  
   box box_;
 
   layout layout_;
   style style_;
 
   std::vector<node *> children_;
+
+  ~node() = default;
+
+  virtual std::string_view to_string() const = 0;
+
+protected:
+
+  node() : id_(id_counter_++) {}
 };
 
   
