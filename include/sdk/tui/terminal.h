@@ -3,7 +3,7 @@
 
 #include <string>
 
-#include "sdk/tui/color.h"
+#include "sdk/tui/utils/color.h"
 
 
 namespace sdk::tui
@@ -16,28 +16,49 @@ struct terminal_dim
   int dimy_;
 };
 
-terminal_dim fallback_size();
-
-terminal_dim get_terminal_size();
-
 
 struct terminal_info
 {
-  std::string term;
-  std::string colorterm;
-  std::string term_program;
-  bool no_color = false;
+  std::string term_;
+  std::string colorterm_;
+  std::string term_program_;
+  bool no_color_ = false;
 
   static terminal_info from_environment();
-  
-  color::color_type color_support() const;
 };
 
 
-inline color::color_type color_support() {
-  static const auto support = terminal_info::from_environment().color_support();
-  return support;
-}
+class terminal
+{
+private:
+
+  static const terminal_info info_;
+
+public:
+
+  static terminal *instance();
+
+  static terminal_dim size();
+
+  static utils::color::color_type color_support();
+
+private:
+
+  bool f_ = false;
+  termios *old_ = nullptr;
+
+public:
+
+  void install(int stdin_fd);
+
+  void uninstall(int stdin_fd);
+
+private:
+
+  static terminal_dim fallback_size();
+};
+
+const terminal_info terminal::info_ = terminal_info::from_environment();
 
 
 } // namespace sdk::tui

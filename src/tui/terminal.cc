@@ -2,36 +2,13 @@
 
 #include <cstdlib>
 #include <sys/ioctl.h>
+#include <termios.h>
 #include <unistd.h>
 
 
 namespace sdk::tui
 {
   
-
-terminal_dim fallback_size() {
-#if defined(__EMSCRIPTEN__)
-  constexpr int fallback_width = 140;
-  constexpr int fallback_height = 43;
-#else
-  /// the terminal size in VT100 was 80x24
-  constexpr int fallback_width = 80;
-  constexpr int fallback_height = 24;
-#endif
-  static terminal_dim g_fallback_size{
-    fallback_width,
-    fallback_height,
-  };
-  return g_fallback_size;
-}
-
-terminal_dim get_terminal_size()  {
-  struct winsize w;
-  const int status = ioctl(STDOUT_FILENO, TIOCGWINSZ, &w);
-  if (w.ws_col == 0 || w.ws_row == 0 || status < 0) { return fallback_size(); }
-  return terminal_dim{w.ws_col, w.ws_row};
-}
-
 
 terminal_info terminal_info::from_environment() {
   const auto read_env = [](const char* name) {
@@ -48,13 +25,79 @@ terminal_info terminal_info::from_environment() {
 }
 
 
-color::color_type terminal_info::color_support() const {
-  if (no_color || term == "dumb") { return color::color_type::palette1; }
-  if (colorterm == "truecolor" || colorterm == "24bit" || term.find("-direct") != std::string::npos) {
-    return color::color_type::true_color;
+terminal *terminal::instance() {
+  static terminal *r = new terminal();
+  return r;
+}
+
+terminal_dim terminal::size() {
+  struct winsize w;
+  const int status = ioctl(STDOUT_FILENO, TIOCGWINSZ, &w);
+  if (w.ws_col == 0 || w.ws_row == 0 || status < 0) { return fallback_size(); }
+  return terminal_dim{w.ws_col, w.ws_row};
+}
+
+utils::color::color_type terminal::color_support() {
+  if (info_.no_color_ || info_.term_ == "dumb") { return utils::color::color_type::palette1; }
+  if (info_.colorterm_ == "truecolor" || 
+      info_.colorterm_ == "24bit"     || 
+      info_.colorterm_.find("-direct") != std::string::npos
+  ) {
+    return utils::color::color_type::true_color;
   }
-  if (term.find("256color") != std::string::npos) { return color::color_type::palette256; }
-  return color::color_type::palette16;
+  if (info_.term_.find("256color") != std::string::npos) { return utils::color::color_type::palette256; }
+  return utils::color::color_type::palette16;
+}
+
+void terminal::install(int stdin_fd) {
+  if (f_) return;
+  /// if term_stdin_fd attached to terminal or pipe
+  bool is_tty = isatty(stdin_fd);
+  if (is_tty) {
+    std::fwrite("\033[?1049h", 1, 8, stdout);
+    std::fwrite("\033[?25l", 1, 6, stdout);
+    std::fflush(stdout);
+    /// save the old state
+    auto *old = new termios;
+    if (tcgetattr(stdin_fd, old) == 0) {
+      old_ = old;
+      termios raw = *old;
+      raw.c_lflag &= ~(ECHO | ICANON | IEXTEN | ISIG);
+      raw.c_iflag &= ~(IXON | ICRNL | BRKINT | INPCK | ISTRIP);
+      raw.c_oflag &= ~(OPOST);
+      raw.c_cflag |= (CS8);
+      raw.c_cc[VMIN] = 0;
+      raw.c_cc[VTIME] = 0;
+      tcsetattr(stdin_fd, TCSAFLUSH, &raw);
+    } else {
+      delete old;
+      old_ = nullptr;
+    }
+  } else { old_ = nullptr; }
+  f_ = true;
+}
+
+void terminal::uninstall(int stdin_fd) {
+  if (!f_) return;
+  if (old_) {
+    auto *old = old_;
+    tcsetattr(stdin_fd, TCSAFLUSH, old);
+    delete old;
+    old_ = nullptr;
+  }
+  f_ = false;
+}
+
+terminal_dim terminal::fallback_size() {
+#if defined(__EMSCRIPTEN__)
+  constexpr int fallback_width = 140;
+  constexpr int fallback_height = 43;
+#else
+  constexpr int fallback_width = 80;
+  constexpr int fallback_height = 24;
+#endif
+  static terminal_dim res{fallback_width, fallback_height};
+  return res;
 }
 
 
