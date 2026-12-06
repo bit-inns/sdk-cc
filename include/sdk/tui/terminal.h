@@ -2,6 +2,7 @@
 #define SDK_TUI_TERMINAL_H
 
 #include <string>
+#include <termios.h>
 
 #include "sdk/tui/utils/color.h"
 

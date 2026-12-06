@@ -2,7 +2,6 @@
 
 #include <cstdlib>
 #include <sys/ioctl.h>
-#include <termios.h>
 #include <unistd.h>
 
 
@@ -88,7 +87,6 @@ void terminal::install(int stdin_fd) {
   } else { old_ = nullptr; }
   f_ = true;
 }
-
 
 void terminal::uninstall(int stdin_fd) {
   if (!f_) return;
