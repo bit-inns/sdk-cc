@@ -20,12 +20,12 @@ class component
 {
 private:
 
+  /// allow dispatcher to call on_event() on root component
   friend dispatcher;
 
 protected:
   
   node *n_;
-  bool in_render_ = false;
 
   std::vector<component *> children_;
 
@@ -53,11 +53,11 @@ public:
 
 protected:
 
-  component() : n_{}, in_render_(false) {}
+  component() = default;
 
-  inline void rerender() const { renderer::instance()->render(n_); }
-
-  inline bool focused() const { return n_->focused_; }
+  void rerender() const;
+  
+  bool focused() const;
 
   /**
    * @brief The parent should first propergate the events to the children, and 
