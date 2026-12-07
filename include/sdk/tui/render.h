@@ -57,6 +57,8 @@ public:
 
 private:
 
+  /// @brief store the screen in renderer, so later renderer can update state, 
+  /// like update_focus, rerender, etc.
   screen old_;
   bool updated_;
 

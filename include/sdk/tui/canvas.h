@@ -73,6 +73,8 @@ protected:
 
   int dimx_;
   int dimy_;
+
+  node *root_;
   
   cursor cursor_;
 

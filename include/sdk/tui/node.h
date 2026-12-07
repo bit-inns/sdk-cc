@@ -22,6 +22,8 @@ struct node
 
   std::vector<node *> children_;
 
+  /// @brief allow dispatcher to dispatch event to currently focused components
+  /// through component::focused() { n_->focused_; }
   bool focused_;
 
   ~node() = default;
