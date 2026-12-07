@@ -16,8 +16,6 @@ struct node
 {
   static inline int id_counter_ = 0;
   int id_;
-  
-  box box_;
 
   layout layout_;
   style style_;

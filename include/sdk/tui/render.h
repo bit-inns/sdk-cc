@@ -5,6 +5,7 @@
 #include <string_view>
 #include <unordered_map>
 
+#include "sdk/tui/canvas.h"
 #include "sdk/tui/node.h"
 #include "sdk/tui/style.h"
 #include "sdk/tui/utils/color.h"
@@ -52,14 +53,13 @@ class renderer
 {
 public:
 
-  static inline renderer *instance() {
-    static renderer *r = new renderer();
-    return r;
-  }
+  static renderer *instance();
 
 private:
 
+  screen old_;
   bool updated_;
+
   std::unordered_map<int, node *> dom_;
 
 public:

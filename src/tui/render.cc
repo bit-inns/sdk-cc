@@ -92,6 +92,11 @@ void instruction_set::set_background(std::string &s, const utils::color &c) { im
 void instruction_set::set_foreground(std::string &s, const utils::color &c) { impl::append_color(s, true, c); }
 
 
+renderer *renderer::instance() {
+  static renderer *r = new renderer();
+  return r;
+}
+
 void renderer::render(node *root) {
   if (!updated_) return;
   write(root->to_string(), true);
