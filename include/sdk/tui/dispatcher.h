@@ -38,7 +38,8 @@ public:
 
   ~dispatcher() = default;
 
-  void add_event(event &e);
+  void add_event(event &&e);
+  void add_event(const event &e);
 
   void dispatch();
 

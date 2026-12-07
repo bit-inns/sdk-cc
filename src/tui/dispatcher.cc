@@ -13,10 +13,17 @@ dispatcher *dispatcher::instance() {
 
 dispatcher::dispatcher() : root_(nullptr) {}
 
-void dispatcher::add_event(event &e) {
+void dispatcher::add_event(event &&e) {
   {
     std::lock_guard lock(mtx_);
     events_.push_back(std::move(e));
+  }
+}
+
+void dispatcher::add_event(const event &e) {
+  {
+    std::lock_guard lock(mtx_);
+    events_.push_back(e);
   }
 }
 
