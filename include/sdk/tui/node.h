@@ -22,6 +22,8 @@ struct node
 
   std::vector<node *> children_;
 
+  bool focused_;
+
   ~node() = default;
 
   virtual std::string_view to_string() const = 0;
