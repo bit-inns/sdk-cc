@@ -14,17 +14,30 @@ namespace sdk::tui
 
 class input : public component 
 {
+private:
+
   struct input_style
   {
-    bool secret_  : 1 = false;
+    bool secret_    : 1 = false;
     bool multiline_ : 1 = false;
   };
+
+private:
+
+  input_style input_style_;
 
   const std::string placeholder_;
   std::string content_;
 
+public:
+
   input();
   input(std::string_view placeholder);
+  
+  void set_height(int h);
+  void set_height(float p);
+
+  void set_secret(bool f);
 };
 
 
