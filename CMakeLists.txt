@@ -18,10 +18,6 @@ function(add_sdk_library NAME TYPE SCOPE STANDARD)
 endfunction()
 
 
-add_sdk_library(ai STATIC PUBLIC 23
-  math.cc
-)
-
 add_sdk_library(compat STATIC PUBLIC 23 
   byte_swap.cc endian.cc
 )
