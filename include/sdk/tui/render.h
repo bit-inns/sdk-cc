@@ -68,6 +68,8 @@ public:
 
   renderer() {};
 
+  void render(component *root);
+  
   /**
    * Render the new dom tree, by comparing the previous screen state and the new
    * screen state, and construct the string to be written to std::cout.

@@ -2,14 +2,13 @@
 #define SDK_TUI_APP_H
 
 #include <atomic>
-#include <mutex>
-#include <termios.h>
 
-#include "component.h"
-#include "event.h"
-#include "macro.h"
-#include "render.h"
-#include "terminal.h"
+#include "sdk/tui/component.h"
+#include "sdk/tui/dispatcher.h"
+#include "sdk/tui/event.h"
+#include "sdk/tui/parser.h"
+#include "sdk/tui/render.h"
+#include "sdk/tui/terminal.h"
 
 
 namespace sdk::tui
@@ -20,24 +19,29 @@ class app
 {
 private:
 
+  static terminal *terminal_;
+  
+  static parser *parser_;
+  static dispatcher *dispatcher_;
+  static renderer *renderer_;
+
   std::atomic<bool> running_;
 
-  std::vector<event> events_;
-  std::mutex mtx_;
+  int stdin_fd_;
+  /// @brief the external pipe exposed, used to wake the stdin fd listener from 
+  /// blocking state, common src include auto frame refresh, or user defined 
+  /// tasks , etc.
+  int wakeup_fds_[2];
 
-  std::string input_buffer_;
-
-  bool frame_valid_ = false;
-
-public:
-
-  static void read_wakeup_pipe(int fd);
+  component *root_;
 
 public:
 
   app();
 
   ~app();
+  
+  void bind_root_component(component *root);
 
   void start();
 
@@ -45,26 +49,17 @@ public:
 
   void force_terminate();
 
-  void wait_event(event e);
-
-  void post_event(event e); 
-
-private:
-
-  int wakeup_fds_[2];
-
-  int term_stdin_fd_ = 0;
-  bool term_installed_;
-
-  struct termios *saved_termios_;
+  /**
+   * @brief Post event directly from app, allow user to automate the crtl 
+   * process, such as move cursor, etc.
+   */
+  void post_event(const event &e);
 
 private:
 
-  void render(component_base *root);
+  void loop();
 
-  void install_terminal();
-
-  void uninstall_terminal();
+  void wakeup();
 };
 
 

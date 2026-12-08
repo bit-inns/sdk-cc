@@ -21,8 +21,7 @@ private:
   dispatcher *dispatcher_;
 
   int stdin_fd_;
-  /// @brief used to wakeup blocking thread
-  int extra_fds_[2]; 
+  int wakeup_fd_; 
 
   std::string buffer_;
 
@@ -32,7 +31,23 @@ public:
 
   ~parser() = default;
 
-  void wait();
+  void parser::bind_stdin_fd(int fd) { stdin_fd_ = fd; }
+  
+  /**
+   * @brief Inject the wakeup fd, so app can wake it up from other event sources.
+   */
+  void parser::bind_wakeup_fd(int fd) { wakeup_fd_ = fd; }
+
+  void parser::bind_dispatcher(dispatcher *dispatcher) { dispatcher_ = dispatcher; }
+
+  /**
+   * @brief Use select to listen on stdin_fd_ and wakeup_fds_[0], and write to
+   * buffer_ when user sends in stdin_fd_.
+   */
+  void wait_on_stdin();
+
+  void wake();
+  void wake(const event e);
 
   inline std::string &buffer() { return buffer_; }
 
