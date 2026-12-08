@@ -49,6 +49,10 @@ public:
 
   void set_layout(layout l);
 
+  void on_focus_(std::function<void(const event &e)> cb);
+
+  void on_hover_(std::function<void(const event &e)> cb);
+  
   void bind_event_handler(event::type t, std::function<void(const event &e)> cb);
 
 protected:
