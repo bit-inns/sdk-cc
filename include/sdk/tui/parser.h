@@ -31,14 +31,14 @@ public:
 
   ~parser() = default;
 
-  void parser::bind_stdin_fd(int fd) { stdin_fd_ = fd; }
+  void bind_stdin_fd(int fd) { stdin_fd_ = fd; }
   
   /**
    * @brief Inject the wakeup fd, so app can wake it up from other event sources.
    */
-  void parser::bind_wakeup_fd(int fd) { wakeup_fd_ = fd; }
+  void bind_wakeup_fd(int fd) { wakeup_fd_ = fd; }
 
-  void parser::bind_dispatcher(dispatcher *dispatcher) { dispatcher_ = dispatcher; }
+  void bind_dispatcher(dispatcher *dispatcher) { dispatcher_ = dispatcher; }
 
   /**
    * @brief Use select to listen on stdin_fd_ and wakeup_fds_[0], and write to

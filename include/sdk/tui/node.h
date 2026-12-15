@@ -3,7 +3,6 @@
 
 #include <vector>
 
-#include "sdk/tui/canvas.h"
 #include "sdk/tui/layout.h"
 #include "sdk/tui/style.h"
 

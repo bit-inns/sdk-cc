@@ -27,7 +27,7 @@ struct color_info
   {
 
   
-  const std::array<color_info, 256> palette256;
+  std::array<color_info, 256> palette256;
 
 
   } // namespace impl

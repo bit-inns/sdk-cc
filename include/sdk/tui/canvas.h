@@ -5,6 +5,7 @@
 #include <string>
 
 #include "sdk/tui/macro.h"
+#include "sdk/tui/node.h"
 #include "sdk/tui/style.h"
 #include "sdk/tui/terminal.h"
 
