@@ -11,13 +11,14 @@ namespace sdk::tui::dom
 {
 
 
-struct text : node
+struct text : public node
 {
   std::string &s_;
+  bool is_secret_;
 
   text(std::string &s);
 
-  std::string_view to_string() const override;
+  std::string to_string() const override;
 };
 
 

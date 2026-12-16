@@ -9,7 +9,7 @@
 #elif defined(__linux__) || defined(__APPLE__)
 #include <fcntl.h>
 #include <unistd.h>
-#endif #ifdef _WIN32
+#endif // #ifdef _WIN32
 
 
 namespace sdk::tui
@@ -70,7 +70,7 @@ void app::loop() {
       std::this_thread::sleep_for(f - now);
     } else {
       f = now;
-      renderer_->render(root_);
+      renderer_->render(root_->n_);
     }
   }
 }

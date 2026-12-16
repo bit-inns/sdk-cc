@@ -5,9 +5,14 @@ namespace sdk::tui::dom
 {
 
 
-text::text(std::string &s) : node(), s_(s) {}
+text::text(std::string &s) : node(), s_(s), is_secret_(false) {}
 
-std::string_view text::to_string() const { return default_content(s_); }
+std::string text::to_string() const { 
+  std::string res;
+  instruction_set::set_style(res, style_);
+  res += is_secret_ ? std::string(s_.size(), '*') : s_;
+  return res;
+}
 
   
 } // namespace sdk::tui::dom

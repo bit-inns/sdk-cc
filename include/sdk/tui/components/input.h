@@ -33,29 +33,8 @@ public:
 
   input();
   input(std::string_view placeholder);
-  
-  void set_height(int h);
-  void set_height(float p);
 
   void set_secret(bool f);
-};
-
-
-// struct input_option 
-// {
-//   std::string content_ = "";
-//   std::string placeholder_ = "";
-
-//   std::function<node(input_state)> transform_;
-
-//   std::function<void()> on_change = [] {};
-//   std::function<void()> on_enter = [] {};
-// };
-
-  
-struct input_style
-{
-
 };
 
 

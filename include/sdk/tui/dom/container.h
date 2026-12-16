@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <string>
 
+#include "sdk/tui/layout.h"
 #include "sdk/tui/node.h"
 
 
@@ -11,23 +12,40 @@ namespace sdk::tui::dom
 {
 
 
-struct hbox : node
+struct container : node
 {
-  hbox() : node() {}
+  layout layout_;
 
-  std::string_view to_string() const override;
+  bool focused_;
+  bool hovered_;
+
+  container();
+
+  virtual void render() const = 0;
 };
 
 
-struct vbox : node 
+struct hbox : container
 {
-  vbox() : node() {}
+  layout layout_;
 
-  std::string_view to_string() const override;
+  hbox();
+
+  void render() const override;
 };
 
 
-} // namespace sdk::tui
+struct vbox : container 
+{
+  layout layout_;
+  
+  vbox();
+
+  void render() const override;
+};
+
+
+} // namespace sdk::tui::dom
 
 
 #endif // #ifndef SDK_TUI_DOM_CONTAINER_H

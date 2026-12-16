@@ -8,6 +8,7 @@
 namespace sdk::tui
 {
 
+  
 /// @brief in ms
 constexpr uint8_t frame_rate = 16;
 

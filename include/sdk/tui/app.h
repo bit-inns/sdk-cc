@@ -7,7 +7,7 @@
 #include "sdk/tui/dispatcher.h"
 #include "sdk/tui/event.h"
 #include "sdk/tui/parser.h"
-#include "sdk/tui/render.h"
+#include "sdk/tui/renderer.h"
 #include "sdk/tui/terminal.h"
 
 

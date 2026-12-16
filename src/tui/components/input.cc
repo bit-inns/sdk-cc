@@ -4,10 +4,10 @@
 #include "sdk/tui/dom/text.h"
 
 
-namespace sdk::tui::components
+namespace sdk::tui
 {
   
-  
+
 input::input() : input("") {}
 
 input::input(std::string_view placeholder) : placeholder_(placeholder) { 
@@ -24,6 +24,4 @@ input::input(std::string_view placeholder) : placeholder_(placeholder) {
 }
 
 
-
-
-} // namespace sdk::tui::components
+} // namespace sdk::tui
