@@ -5,8 +5,8 @@
 #include <unordered_map>
 
 #include "sdk/tui/dispatcher.h"
+#include "sdk/tui/dom/node.h"
 #include "sdk/tui/event.h"
-#include "sdk/tui/node.h"
 #include "sdk/tui/layout.h"
 #include "sdk/tui/style.h"
 
@@ -24,7 +24,7 @@ private:
 
 protected:
   
-  node *n_;
+  dom::node *n_;
 
   std::vector<component *> children_;
 

@@ -5,42 +5,50 @@
 #include <string>
 
 #include "sdk/tui/layout.h"
-#include "sdk/tui/node.h"
+#include "sdk/tui/dom/node.h"
 
 
 namespace sdk::tui::dom
 {
 
 
-struct container : node
+class hbox : public node
 {
-  layout layout_;
+public:
 
-  bool focused_;
-  bool hovered_;
-
-  container();
-
-  virtual void render() const = 0;
-};
-
-
-struct hbox : container
-{
-  layout layout_;
-
+  /**
+   * Default construct to flex right
+   */
   hbox();
+  hbox(layout l);
+
+  requirement compute_requirement() const override;
 
   void render() const override;
 };
 
 
-struct vbox : container 
-{
-  layout layout_;
-  
-  vbox();
+class vbox : public node
+{ 
+public:
 
+  vbox();
+  vbox(layout l);
+
+  requirement compute_requirement() const override;
+
+  void render() const override;
+};
+
+
+class gridbox : public node
+{
+public:
+
+  gridbox();
+
+  requirement compute_requirement() const override;
+  
   void render() const override;
 };
 

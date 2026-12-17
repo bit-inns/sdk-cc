@@ -17,7 +17,7 @@ namespace sdk::tui
 
   /**
    * Move the cursor to a specific position
-   * @param f true if absolute, flase if relative
+   * @param f true if absolute, false if relative
    */
   static void move_cursor(std::string &out, bool f, int r, int c) {
     if (f) {
@@ -97,15 +97,25 @@ renderer *renderer::instance() {
   return r;
 }
 
-void renderer::render(node *root) {
+void renderer::render(dom::node *root) {
   if (!updated_ || !root || !buf_.dimx_ || !buf_.dimy_) return;
   updated_ = false;
+
   /// calculate the layout and let nodes compute changes in the buf screen
+  root->compute_requirement();
+
   root->box_.x_min_ = 0;
   root->box_.x_max_ = buf_.dimx_ - 1;
   root->box_.y_min_ = 0;
   root->box_.y_max_ = buf_.dimy_ - 1;
+
+  root->vpt_.x_min_ = 0;
+  root->vpt_.x_max_ = buf_.dimx_ - 1;
+  root->vpt_.y_min_ = 0;
+  root->vpt_.y_max_ = buf_.dimy_ - 1;
+  
   root->render();
+
   /// main
   std::string res;
   if (buf_.dimx_ != old_.dimx_ || buf_.dimy_ != old_.dimy_) { /// repaint entire buf

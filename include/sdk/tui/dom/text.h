@@ -4,21 +4,39 @@
 #include <string>
 #include <string_view>
 
-#include "sdk/tui/node.h"
+#include "sdk/tui/dom/node.h"
 
 
 namespace sdk::tui::dom
 {
 
 
-struct text : public node
+class text : public node
 {
-  std::string &s_;
+private:
+
+  std::string &content_;
   bool is_secret_;
 
-  text(std::string &s);
+public:
 
-  std::string to_string() const override;
+  text(std::string &c, style s, layout l);
+  text(std::string &c, style s, layout l, bool is_secret);
+
+  requirement compute_requirement() const override;
+
+  /**
+   * Render the content into the canvas, currently considers:
+   * 1. layout: alignment, overflow
+   * 2. style: font, color
+   * the direction will not be considered, as we do not provide string rendering other then from left to right.
+   * 
+   * Specifically, if the content cannot fit in the `box`, then we clip the string based on alignment, the calculated view
+   * will be passed in `vpt` by the parent container.
+   */
+  void render() const override;
+
+  void set_secret(bool f) { is_secret_ = f; }
 };
 
 

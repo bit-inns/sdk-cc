@@ -5,7 +5,7 @@
 #include <unordered_map>
 
 #include "sdk/tui/canvas.h"
-#include "sdk/tui/node.h"
+#include "sdk/tui/dom/node.h"
 
 
 namespace sdk::tui
@@ -30,7 +30,7 @@ public:
    * Render using differential rendering, by comparing the different cells between new and old screen state, use 
    * instruction set to update the terminal.
    */
-  void render(node *root);
+  void render(dom::node *root);
 
   void resize(int dimx, int dimy);
 

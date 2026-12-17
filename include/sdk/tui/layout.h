@@ -8,6 +8,24 @@ namespace sdk::tui
 {
 
 
+struct dimension
+{
+  static constexpr int automatic = -1;
+
+  int width_  = automatic;
+  int height_ = automatic;
+
+  float width_p_  = automatic;
+  float height_p_ = automatic;
+
+  int min_width_  = 0;
+  int min_height_ = 0;
+
+  int max_width_  = INT_MAX;
+  int max_height_ = INT_MAX;
+};
+
+
 struct border
 {
   enum type : uint8_t
@@ -25,36 +43,30 @@ struct border
     all    = top | bottom | left | right
   };
 
-  enum class pos
-  {
-    top_left = 0, top_right, bottom_left, bottom_right, horizontal, vertical
-  };
-
   uint8_t sides_  = side::none;
   type type_      = type::light;
   bool automerge_ = true;
 
-  constexpr bool has(side s) const noexcept;
+  constexpr bool has(side s) const noexcept { return (sides_ & s) != 0; }
 };
 
 
-enum class direction
+struct alignment
+{
+  enum type : uint8_t
+  {
+    start, center, end
+  };
+
+  type x_ = type::start;
+  type y_ = type::start;
+};
+
+
+enum class direction : uint8_t
 {
   up, /// up means from bottom to top
-  down, left, right
-};
-
-
-struct flow
-{
-  int gap_;
-};
-
-
-struct grid
-{
-  int dimx_;
-  int dimy_;
+  down, left, right, none
 };
 
 
@@ -71,6 +83,17 @@ struct overflow
 
 struct layout
 {
+  struct flow
+  {
+    int gap_;
+  };
+
+  struct grid
+  {
+    int dimx_;
+    int dimy_;
+  };
+
   enum class type
   {
     flow, grid, flex
@@ -82,21 +105,13 @@ struct layout
     grid grid_;
   };
 
+  dimension dimension_;
   border border_;
-
+  direction direction_;
   type type_;
   data data_;
-  direction direction_;
   overflow overflow_;
-
-  /**
-   * Explicitly specify the flow and grid data, and direction, border default to no border.
-   */
-  explicit layout(type t, data da, direction di);
-  /**
-   * Explicitly specify the flow and grid data, and direction, border, etc.
-   */
-  explicit layout(type t, data da, direction di, border b);
+  alignment alignment_;
 };
 
   
