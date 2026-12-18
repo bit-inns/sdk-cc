@@ -16,12 +16,11 @@ class text : public node
 private:
 
   std::string &content_;
-  bool is_secret_;
 
 public:
 
+  text(std::string &c);
   text(std::string &c, style s, layout l);
-  text(std::string &c, style s, layout l, bool is_secret);
 
   requirement compute_requirement() const override;
 
@@ -35,8 +34,6 @@ public:
    * will be passed in `vpt` by the parent container.
    */
   void render() const override;
-
-  void set_secret(bool f) { is_secret_ = f; }
 };
 
 

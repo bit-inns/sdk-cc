@@ -59,17 +59,13 @@ namespace sdk::tui::dom
   } // namespace impl
 
 
-text::text(std::string &c, style s, layout l)
-    : node(), content_(c), is_secret_(false) { 
+text::text(std::string &c) : content_(c) {}
+
+text::text(std::string &c, style s, layout l) : node(), content_(c) { 
   layout_ = l;
   style_ = s; 
 }
 
-text::text(std::string &c, style s, layout l, bool is_secret)
-    : node(), content_(c), is_secret_(is_secret) { 
-  layout_ = l;
-  style_ = s;
-}
 
 node::requirement text::compute_requirement() const {
   requirement_ = {0, 1};
@@ -86,6 +82,7 @@ node::requirement text::compute_requirement() const {
   }
   return requirement_;
 }
+
 
 void text::render() const {
   /// -2 -1  0  1  2  3  4  5  6  7  8
@@ -133,7 +130,7 @@ void text::render() const {
 
       while (!line.empty() && x <= view.x_max_) {
         const auto c = impl::next_character(line);
-        if (x >= view.x_min_) { canvas.at(x, y).character_ = is_secret_ ? "*" : c; }
+        if (x >= view.x_min_) { canvas.at(x, y).character_ = c; }
         ++x;
       }
     }

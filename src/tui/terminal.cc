@@ -65,8 +65,13 @@ void terminal::install(int stdin_fd) {
   /// if term_stdin_fd attached to terminal or pipe
   bool is_tty = isatty(stdin_fd);
   if (is_tty) {
-    std::fwrite("\033[?1049h", 1, 8, stdout);
-    std::fwrite("\033[?25l", 1, 6, stdout);
+    /// enter alternative screen
+    std::fputs("\033[?1049h", stdout);
+    /// hide cursor
+    std::fputs("\033[?25l",   stdout);
+    /// enable mouse events
+    std::fputs("\033[?1003h", stdout);
+    std::fputs("\033[?1006h", stdout);
     std::fflush(stdout);
     /// save the old state
     auto *old = new termios;

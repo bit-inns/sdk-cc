@@ -1,30 +1,46 @@
 #ifndef SDK_TUI_COMPONENTS_CONTAINER_H
 #define SDK_TUI_COMPONENTS_CONTAINER_H
 
-#include <cstdint>
-#include <string>
-
 #include "sdk/tui/component.h"
-#include "sdk/tui/style.h"
 
 
 namespace sdk::tui
 {
 
 
-class hbox : public component
+class container : public component
+{
+protected:
+
+  container();
+
+  using component::add;
+
+  using component::detach_all;
+};
+
+
+class hbox : public container
 {
 public:
-  
+
   hbox();
 };
 
 
-class vbox : public component
+class vbox : public container
 {
 public:
   
   vbox();
+};
+
+
+class gridbox : public container
+{
+public:
+
+  gridbox();
 };
 
 

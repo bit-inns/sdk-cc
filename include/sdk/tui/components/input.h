@@ -5,7 +5,7 @@
 #include <string>
 
 #include "sdk/tui/component.h"
-#include "sdk/tui/node.h"
+#include "sdk/tui/dom/node.h"
 
 
 namespace sdk::tui
@@ -14,11 +14,11 @@ namespace sdk::tui
 
 class input : public component 
 {
-private:
+public:
 
   struct input_style
   {
-    bool secret_    : 1 = false;
+    bool is_secret_ : 1 = false;
     bool multiline_ : 1 = false;
   };
 
@@ -28,13 +28,17 @@ private:
 
   const std::string placeholder_;
   std::string content_;
+  std::string storage_;
 
 public:
 
   input();
   input(std::string_view placeholder);
+  input(std::string_view placeholder, input_style inst);
 
-  void set_secret(bool f);
+private:
+
+  void bind_default_events();
 };
 
 

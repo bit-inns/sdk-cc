@@ -28,8 +28,8 @@ struct event
       none        = 3,
       wheel_up    = 4,
       wheel_down  = 5,
-      wheel_left  = 6,  /// Supported terminal only.
-      wheel_right = 7,  /// Supported terminal only.
+      wheel_left  = 6,  /// supported terminal only
+      wheel_right = 7,  /// supported terminal only
     };
 
     enum motion : uint8_t
@@ -88,11 +88,11 @@ struct event
 };
 
 
-inline static const event kb_escape    = event::special("\x1B");
-inline static const event kb_return    = event::special("\r");
-inline static const event kb_backspace = event::special({127});
-inline static const event kb_delete    = event::special("\x1B[3~");
-inline static const event kb_tab       = event::special("\t");
+inline const event event::kb_escape    = event::special("\x1B");
+inline const event event::kb_return    = event::special("\r");
+inline const event event::kb_backspace = event::special({127});
+inline const event event::kb_delete    = event::special("\x1B[3~");
+inline const event event::kb_tab       = event::special("\t");
 
 
 } // namespace sdk::tui

@@ -1,8 +1,6 @@
 #ifndef SDK_TUI_COMPONENTS_TEXT_H
 #define SDK_TUI_COMPONENTS_TEXT_H
 
-#include <iostream>
-
 #include "sdk/tui/component.h"
 
 
