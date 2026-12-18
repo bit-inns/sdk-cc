@@ -14,6 +14,8 @@ protected:
 
   container();
 
+public:
+
   using component::add;
 
   using component::detach_all;
