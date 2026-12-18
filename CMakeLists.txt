@@ -39,13 +39,28 @@ add_sdk_library(math STATIC PUBLIC 23
 
 add_sdk_library(serialization INTERFACE INTERFACE 23)
 
-add_sdk_library(tui STATIC PUBLIC 23 app.cc)
+add_sdk_library(tui STATIC PUBLIC 23 
+  app.cc
+  canvas.cc
+  component.cc
+  dispatcher.cc
+  event.cc 
+  parser.cc 
+  terminal.cc
+
+  components/input.cc 
+  components/text.cc
+  
+  dom/container.cc 
+  dom/text.cc 
+  
+  utils/color.cc
+)
 
 
 add_library(sdk INTERFACE)
 add_library(bit-inns::sdk ALIAS sdk)
 target_link_libraries(sdk INTERFACE 
-  sdk::ai
   sdk::compat 
   sdk::crypto 
   sdk::execution
@@ -82,4 +97,8 @@ if(SDK_BUILD_TESTS)
   add_executable(sdk_big_num_test tests/math/big_num.cc)
   target_link_libraries(sdk_big_num_test PRIVATE sdk::math)
   add_test(NAME sdk_big_num COMMAND sdk_big_num_test)
+
+  add_executable(sdk_tui_test tests/tui/app.cc)
+  target_link_libraries(sdk_tui_test PRIVATE sdk::tui)
+  add_test(NAME sdk_tui COMMAND sdk_tui_test)
 endif()
